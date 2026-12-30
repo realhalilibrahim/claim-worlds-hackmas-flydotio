@@ -6,7 +6,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test, type TestContext } from "node:test";
-import { readClaims } from "../src/claims/files.ts";
+import { claimFiles, readClaims } from "../src/claims/files.ts";
 import { bundle, runOnSprites, split } from "../src/run/sprites.ts";
 import { reportCard } from "../src/score/card.ts";
 import type { Decision } from "../src/score/decide.ts";
@@ -15,7 +15,7 @@ import { Sprites, SpritesError } from "../src/sprites/client.ts";
 import { MODELS } from "../src/world/strategies.ts";
 
 /** Behaves like the Sprites API as its documentation describes it, with a folder for every Sprite. Not proof that the real one agrees. */
-async function fakeSprites(t: TestContext, options: { breakWorld?: string; credit?: number } = {}) {
+async function fakeSprites(t: TestContext, options: { breakWorld?: string; credit?: number; used?: number } = {}) {
   const root = mkdtempSync(join(tmpdir(), "cw-sprites-"));
   const calls: string[] = [];
   const closed = new Set<string>();
@@ -42,7 +42,7 @@ async function fakeSprites(t: TestContext, options: { breakWorld?: string; credi
     if (action === "fork") { cpSync(snapshots.get(body.id)!, join(root, body.new_sprite_name), { recursive: true }); if (closed.has(name)) closed.add(body.new_sprite_name); return new Response('{"type":"fork"}\n'); }
     assert.equal(action, "exec");
     const [program, ...args] = body.argv as string[];
-    if (args[1]?.includes("total_credits")) return json({ type: "exec", exit_status: 0, stdout: `${options.credit ?? 5}\n`, stderr: "" });
+    if (args[1]?.includes("total_credits")) return json({ type: "exec", exit_status: 0, stdout: JSON.stringify({ left: options.credit ?? 5, used: options.used ?? 0 }), stderr: "" });
     if (args[1]?.includes("sprite-env")) return json({ type: "exec", exit_status: 0, stdout: "http://sprite.internal/v1/gateway/openrouter/x/chat/completions\n", stderr: "" });
     const env = { PATH: process.env.PATH, ...body.env, ...(body.env?.HOME_DIR ? { HOME_DIR: join(dir, body.env.HOME_DIR) } : {}), ...(body.env?.CHAT_URL ? { CHAT_URL: modelUrl } : {}) };
     if (args[0] === "src/world/main.ts") {
@@ -55,8 +55,10 @@ async function fakeSprites(t: TestContext, options: { breakWorld?: string; credi
   return { sprites: new Sprites("fm2_test", { fetch: fetcher, base: "http://api.test/v1", pause: async () => {} }), calls, left: () => readdirSync(root).filter((n) => !n.startsWith(".")) };
 }
 
+const some = (n: number) => Object.fromEntries(Object.entries(claimFiles()).slice(0, n));
+
 test("what is shipped to a world holds no key, no answers and no other code", () => {
-  const files = bundle();
+  const files = bundle(claimFiles());
   assert.ok(Object.keys(files).every((n) => n === "package.json" || n.startsWith("src/world/") || n.startsWith("claims/")));
   assert.equal(new Set(Object.keys(files).filter((n) => n.startsWith("claims/")).map((n) => n.split("/")[1])).size, 24);
   const text = Object.values(files).join("\n");
@@ -67,7 +69,7 @@ test("what is shipped to a world holds no key, no answers and no other code", ()
 test("five closed worlds run real worker code, survive one interruption and are all removed", async (t) => {
   const fake = await fakeSprites(t);
   const only = ["auto-01", "auto-02"];
-  const { worlds, spentMicros } = await runOnSprites(fake.sprites, { runId: "t", models: MODELS, limitMicros: 5_000_000, claims: readClaims().slice(0, 2), only });
+  const { worlds, spentMicros } = await runOnSprites(fake.sprites, { runId: "t", models: MODELS, limitMicros: 5_000_000, claims: some(2) });
   assert.deepEqual([...worlds.keys()].sort(), [1, 2, 3, 4, 5]);
   for (const results of worlds.values()) assert.deepEqual(results.map((r) => r.claim_id), only);
   assert.equal(spentMicros, [...worlds.values()].flat().reduce((s, r) => s + r.cost_micros, 0));
@@ -77,15 +79,23 @@ test("five closed worlds run real worker code, survive one interruption and are 
 
 test("if one world never finishes there is no result, and everything is still removed", async (t) => {
   const fake = await fakeSprites(t, { breakWorld: "w5" });
-  await assert.rejects(runOnSprites(fake.sprites, { runId: "t", models: MODELS, limitMicros: 5_000_000, claims: readClaims().slice(0, 1), only: ["auto-01"] }));
+  await assert.rejects(runOnSprites(fake.sprites, { runId: "t", models: MODELS, limitMicros: 5_000_000, claims: some(1) }));
   assert.deepEqual(fake.left(), []);
 });
 
 test("an empty model account is noticed before any world opens", async (t) => {
   const fake = await fakeSprites(t, { credit: 0 });
-  await assert.rejects(runOnSprites(fake.sprites, { runId: "t", models: MODELS, limitMicros: 5_000_000, claims: readClaims() }), /holds \$0\.00/);
+  await assert.rejects(runOnSprites(fake.sprites, { runId: "t", models: MODELS, limitMicros: 5_000_000, claims: claimFiles() }), /holds \$0\.00/);
   assert.equal(fake.calls.filter((c) => c.endsWith(" fork")).length, 0);
   assert.deepEqual(fake.left(), []);
+});
+
+test("all tests together stay under the total cap", async (t) => {
+  const run = async (used: number) => { const fake = await fakeSprites(t, { used }); return { fake, done: runOnSprites(fake.sprites, { runId: "t", models: MODELS, limitMicros: 2_700_000, accountCapMicros: 3_000_000, claims: claimFiles() }) }; };
+  const full = await run(2.5);
+  await assert.rejects(full.done, /\$0\.50 is left under the total cap of \$3\.00/);
+  assert.equal(full.fake.calls.filter((c) => c.endsWith(" fork")).length, 0);
+  assert.deepEqual(full.fake.left(), []);
 });
 
 test("shares never add up to more than the limit", () => {

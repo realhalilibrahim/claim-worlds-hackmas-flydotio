@@ -4,9 +4,9 @@
 
 | Sprite | Holds | Can reach |
 |---|---|---|
-| `claimworlds` (origin) | Web page, orchestrator, answer key, runs, one scoped Sprites token | Sprites API, OpenRouter connector |
-| `cw-base` | World worker, claim documents, instructions. No key, no token | Nothing after setup except the gateway |
-| `cw-<run>-w1` to `cw-<run>-w5` | Forks of one `cw-base` checkpoint | Same as `cw-base` |
+| `cw-live` (origin) | Public page, owner's page, the agent, its memory and runs, one Sprites token | Sprites API, OpenRouter, Box |
+| `cw-run-<id>-base` | World worker and claim documents. No key, no token, no settled amounts | OpenRouter only |
+| `cw-run-<id>-w1` to `-w5` | Forks of one checkpoint of the base | OpenRouter only |
 
 Seven Sprites in total, so this needs the Developer plan. Worlds are deleted as soon as their results are saved.
 
@@ -20,7 +20,7 @@ Seven Sprites in total, so this needs the Developer plan. Worlds are deleted as 
 
 ## Flow
 
-1. Origin uploads the built worker and `data/claims/` to `cw-base`, closes its network, and takes a checkpoint. A test lists the files on `cw-base` and fails if anything from `data/key/` is there.
+1. Origin sends the worker and the claims from Box to the base Sprite, closes its network, and takes a checkpoint. A test fails if a settled amount is among the files.
 2. Origin forks the checkpoint five times. Forks inherit the network policy.
 3. Origin holds each world awake, then starts the worker with its strategy.
 4. For each claim, the worker reads the documents, calls the model through the gateway, validates the answer, and writes one result line.
@@ -63,17 +63,24 @@ Learned the hard way: an account without credit answers `402`. A refused call ne
 
 ## The live Sprite
 
-`npm run deploy` sets up `cw-live`: the public page (service `http`), the owner's page (service `owner`) and the daily automation. Memory and runs live in `/home/sprite/state` and survive a new version. The agent's own token can only touch Sprites named `cw-run-...` and expires after four days.
+`npm run deploy` sets up `cw-live`: the public page (service `http`), the owner's page (service `owner`) and the daily automation. Memory and runs live in `/home/sprite/state` and survive a new version. The agent's own token lasts three days and can open at most 60 Sprites. It cannot be limited by name: Fly.io lets only an administrator open Sprites whose names a connector policy covers, because those Sprites get access to the connector. The token stays in a file only the agent's Sprite can read.
+
+## Claims and Box
+
+- An upload is checked first (`src/claims/files.ts`), then saved in a new Box folder (`src/claims/store.ts`). The agent keeps the folder id and the claim names, never the text.
+- The connector's policy names `cw-live`, so test Sprites cannot reach Box.
+- Only the synthetic claims in this repository can appear on the public page. A run on any other claims is never written to the folder that page reads. A test proves it.
+- Tried on 30 December 2026: 87 files saved in 18 seconds.
 
 ## Budget guard
 
 The origin splits the budget into fixed shares before any world starts (`src/score/budget.ts`), because closed worlds cannot ask each other. A world checks that the worst case of its next call fits in what is left of its share. If not, it stops cleanly and the run is marked incomplete. Unused money goes back to the origin. An incomplete run cannot produce a decision.
 
-Estimate for 24 claims in five worlds, from the real length of the files and 1,200 tokens out per claim: about $2. Models that think longer cost more. The rehearsal in the plan measures this before the full run.
+Estimate for 24 claims in five worlds, from the real length of the files and 500 tokens out per claim: about $0.93. A rehearsal with three claims and the real models cost $0.08. On top of the shares, `TOTAL_LIMIT_MICROS` limits all tests together, using what the model account itself says was spent.
 
 ## Public page
 
-The page is open to anyone, so it can cost money. The replay is static and calls no model. A live run uses only the cheap model on one of our own claims, never on text a visitor types, with a daily limit counted in the same budget ledger. No admin action is reachable from the public URL.
+The page is open to anyone, so it cannot do anything that costs money. It replays a stored test from a file, calls no model and has no action a visitor could trigger. Uploads and tests exist only on the owner's private page.
 
 ## Untrusted input
 

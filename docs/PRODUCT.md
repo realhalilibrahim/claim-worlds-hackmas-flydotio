@@ -63,7 +63,7 @@ Judges get the recorded replay by default, because it is instant and wakes nothi
 
 ## Should have, in this order
 
-1. Box connector: read claim files from a Box folder and write the decision back
+1. Box connector: keep the claim files in Box and write the report back (done)
 2. Pinecone connector: remember past decisions
 
 ## Will not have

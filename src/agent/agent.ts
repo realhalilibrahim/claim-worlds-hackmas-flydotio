@@ -46,7 +46,8 @@ export function morning(memory: Memory, catalog: ModelNews[], watch: Watch, on: 
 /** The owner's answer. Only an open question can be answered, and only once. */
 export function answer(memory: Memory, modelId: string, yes: boolean, on: string): Memory {
   const entry = Object.hasOwn(memory.models, modelId) ? memory.models[modelId] : undefined;
-  if (entry?.status !== "asked") throw new Error(`there is no open question about ${modelId}`);
+  // A test that broke off may be started again, but only by the owner.
+  if (entry?.status !== "asked" && !(entry?.status === "stopped" && yes)) throw new Error(`there is no open question about ${modelId}`);
   return { ...memory, models: { ...memory.models, [modelId]: { ...entry, status: yes ? "approved" : "declined", on } } };
 }
 

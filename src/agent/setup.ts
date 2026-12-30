@@ -4,7 +4,10 @@ import type { Watch } from "./triage.ts";
 
 /** The owner's choices. */
 export const WATCH: Watch = { today: MODELS.today, inUse: [MODELS.today.id, MODELS.cheap.id], providers: ["anthropic", "openai", "google"], maxPriceRatio: 3 };
-export const LIMIT_MICROS = 4_500_000;
+/** One test never spends more than this. */
+export const LIMIT_MICROS = 2_700_000;
+/** All tests together never spend more than this, counted by the model account itself. */
+export const TOTAL_LIMIT_MICROS = 3_000_000;
 
 export const demoCatalog = (): unknown => JSON.parse(readFileSync("data/demo/catalog.json", "utf8"));
 

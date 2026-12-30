@@ -1,6 +1,7 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { estimateMicros } from "../agent/estimate.ts";
+import type { ClaimSet } from "../claims/files.ts";
 import { Budget } from "../score/budget.ts";
 import type { Sprites } from "../sprites/client.ts";
 import { STRATEGIES, type Models } from "../world/strategies.ts";
@@ -8,28 +9,25 @@ import type { Result, WorldOutcome } from "../world/worker.ts";
 
 const HOME = "/home/sprite/claimworlds";
 const NODE_TS = "process.exit(process.features.typescript ? 0 : 1)";
-/** The only things a world ever receives. The answer key is not among them, and a test keeps it that way. */
-const SHIPPED = ["src/world", "data/claims"];
-
-export function bundle(only?: string[]): Record<string, string> {
+/** The only things a world ever receives: its code and the claim files. The settled amounts are not among them, and a test keeps it that way. */
+export function bundle(claims: ClaimSet["files"]): Record<string, string> {
   const files: Record<string, string> = { "package.json": '{"type":"module"}' };
-  const walk = (path: string): void => {
-    if (statSync(path).isDirectory()) { for (const name of readdirSync(path).sort()) walk(join(path, name)); return; }
-    const target = path.startsWith("data/claims/") ? path.slice("data/".length) : path;
-    if (only && target.startsWith("claims/") && !only.includes(target.split("/")[1] ?? "")) return;
-    files[target] = readFileSync(path, "utf8");
-  };
-  SHIPPED.forEach(walk);
+  for (const name of readdirSync("src/world").sort()) files[`src/world/${name}`] = readFileSync(join("src/world", name), "utf8");
+  for (const [id, docs] of Object.entries(claims)) for (const [name, text] of Object.entries(docs)) files[`claims/${id}/${name}`] = text;
   return files;
 }
 
 export interface SpritesRun { worlds: Map<number, Result[]>; spentMicros: number }
-export interface Options { runId: string; models: Models; limitMicros: number; claims: Record<string, string>[]; only?: string[]; log?: (line: string) => void; keepBase?: boolean; onProgress?: (progress: Progress) => void }
+export interface Options { runId: string; models: Models; limitMicros: number;
+  /** What the model account may have spent in total, all tests together, when this one ends. */
+  accountCapMicros?: number; claims: ClaimSet["files"]; log?: (line: string) => void; keepBase?: boolean; onProgress?: (progress: Progress) => void }
 export type SpriteState = "preparing" | "ready" | "working" | "finished" | "closed";
 export interface Progress { runId: string; sprites: { world: number; name: string; state: SpriteState }[]; results: Record<number, Result[]> }
 
 /** Prepares one Sprite, forks it into five closed worlds, runs them side by side and removes them all again. */
-export async function runOnSprites(sprites: Sprites, { runId, models, limitMicros, claims, only, log = () => {}, keepBase = false, onProgress = () => {} }: Options): Promise<SpritesRun> {
+export async function runOnSprites(sprites: Sprites, { runId, models, limitMicros: asked, accountCapMicros, claims: files, log = () => {}, keepBase = false, onProgress = () => {} }: Options): Promise<SpritesRun> {
+  const claims = Object.values(files);
+  let limitMicros = asked;
   const base = `cw-${runId}-base`;
   const names = new Map(STRATEGIES.map((s) => [s.world, `cw-${runId}-w${s.world}`]));
   const progress: Progress = { runId, sprites: [{ world: 0, name: base, state: "preparing" }], results: {} };
@@ -48,7 +46,7 @@ export async function runOnSprites(sprites: Sprites, { runId, models, limitMicro
     onProgress(progress);
     await sprites.create(base);
     if ((await node(base, NODE_TS)).exitStatus !== 0) throw new Error("the Sprite needs Node 22.18 or later");
-    await sprites.write(base, `${HOME}/bundle.json`, JSON.stringify(bundle(only)));
+    await sprites.write(base, `${HOME}/bundle.json`, JSON.stringify(bundle(files)));
     const unpacked = await node(base, UNPACK, { HOME_DIR: HOME });
     if (unpacked.exitStatus !== 0) throw new Error(`unpacking failed: ${unpacked.stderr.slice(-300)}`);
     await sprites.closeNetwork(base);
@@ -57,9 +55,14 @@ export async function runOnSprites(sprites: Sprites, { runId, models, limitMicro
     const chatUrl = found.stdout.trim();
     if (found.exitStatus !== 0 || !chatUrl.startsWith("http://sprite.internal/")) throw new Error(`no model connector for ${base}: ${found.stderr.slice(-300)}`);
     // Better to find an empty account now than halfway through five worlds.
-    const credit = Number((await node(base, CREDIT, { CHAT_URL: chatUrl })).stdout);
-    const needed = estimateMicros(claims, models) / 1e6;
-    if (Number.isFinite(credit) && credit < needed) throw new Error(`the model account holds $${credit.toFixed(2)}, and this test needs about $${needed.toFixed(2)}`);
+    const account = JSON.parse((await node(base, CREDIT, { CHAT_URL: chatUrl })).stdout) as { left: number; used: number } | null;
+    const needed = estimateMicros(claims, models);
+    if (account && account.left * 1e6 < needed) throw new Error(`the model account holds ${usd(account.left * 1e6)}, and this test needs about ${usd(needed)}`);
+    if (accountCapMicros !== undefined) {
+      if (!account) throw new Error("the model account does not say what was spent, so the spending cap cannot be checked");
+      limitMicros = Math.min(limitMicros, Math.floor(accountCapMicros - account.used * 1e6));
+      if (limitMicros < needed) throw new Error(`${usd(Math.max(0, limitMicros))} is left under the total cap of ${usd(accountCapMicros)}, and this test needs about ${usd(needed)}`);
+    }
     await sprites.checkpoint(base, "ready");
 
     const budget = new Budget(limitMicros);
@@ -117,5 +120,6 @@ export function split(limitMicros: number, claims: Record<string, string>[], mod
 const UNPACK = `const fs=require("fs"),p=require("path"),h=process.env.HOME_DIR;for(const[n,t]of Object.entries(JSON.parse(fs.readFileSync(h+"/bundle.json","utf8")))){const f=p.join(h,n);fs.mkdirSync(p.dirname(f),{recursive:true});fs.writeFileSync(f,t)}fs.rmSync(h+"/bundle.json")`;
 /** Asks the Sprite which connector it may use, then tries the usual addresses. Listing models costs nothing. */
 const FIND_CHAT_URL = `const c=JSON.parse(require("child_process").execFileSync("sprite-env",["connectors","find","openrouter"],{encoding:"utf8"}));if(c.match!=="connected"){console.error(c.match+" "+JSON.stringify(c.next_step??""));process.exit(1)}const b=c.connector.gateway_base_url.replace(/\\/$/,"");(async()=>{for(const p of["","/v1","/api/v1"]){const r=await fetch(b+p+"/models").catch(()=>null);const j=r&&r.ok?await r.json().catch(()=>null):null;if(j&&Array.isArray(j.data)){console.log(b+p+"/chat/completions");return}}console.error("no address answered with a model list");process.exit(1)})()`;
-/** Prints what is left on the model account, or a word if the account does not say. */
-const CREDIT = `fetch(process.env.CHAT_URL.replace("chat/completions","credits")).then(r=>r.json()).then(j=>console.log(j.data.total_credits-j.data.total_usage)).catch(()=>console.log("unknown"))`;
+const usd = (micros: number): string => `$${(micros / 1e6).toFixed(2)}`;
+/** Prints what is left on the model account and what was used, or null if the account does not say. */
+const CREDIT = `fetch(process.env.CHAT_URL.replace("chat/completions","credits")).then(r=>r.json()).then(j=>console.log(JSON.stringify({left:j.data.total_credits-j.data.total_usage,used:j.data.total_usage}))).catch(()=>console.log("null"))`;

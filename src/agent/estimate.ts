@@ -1,7 +1,8 @@
 import { buildPrompt } from "../world/prompt.ts";
 import { pickModel, STRATEGIES, type Models, type Strategy } from "../world/strategies.ts";
 
-const TYPICAL_OUTPUT_TOKENS = 1200;
+/** Measured on 30 December 2026: a try with three claims cost a third of what 1,200 tokens suggested. 500 leaves some room. */
+const TYPICAL_OUTPUT_TOKENS = 500;
 
 /** What a full test should cost. The hard limit is enforced elsewhere; this is only for the question we ask. */
 export function estimateMicros(claims: Record<string, string>[], models: Models, strategies: Strategy[] = STRATEGIES): number {

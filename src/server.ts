@@ -19,7 +19,7 @@ export function pageServer(webDir: string, replayFile: string): Server {
       const path = decodeURIComponent(new URL(req.url ?? "/", "http://localhost").pathname);
       const file = path === "/replay.json" ? resolve(replayFile) : join(root, normalize(path === "/" ? "/index.html" : path));
       const type = TYPES[extname(file)];
-      if (!type || /owner/.test(path) || (path !== "/replay.json" && !file.startsWith(root + sep))) throw new Error("not served");
+      if (!type || (path !== "/replay.json" && !file.startsWith(root + sep))) throw new Error("not served");
       const body = await readFile(file);
       res.writeHead(200, { ...headers, "Content-Type": type, "Cache-Control": extname(file) === ".woff2" ? "public, max-age=604800" : "no-cache" }).end(req.method === "HEAD" ? undefined : body);
     } catch {

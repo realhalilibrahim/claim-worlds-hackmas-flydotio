@@ -26,7 +26,7 @@ Claimworlds is a personal agent for the owner of a company that processes insura
 1. **No invented results.** Every number shown as a result comes from a stored run in `runs/`. Mock output is labelled "Mock" on screen. If a new model turns out worse, or nothing should switch, that is the result we show.
 2. **The answer key never enters a world.** `data/key/` stays on the origin Sprite. Never `git clone` this repository on `cw-base`: it contains the key. Upload only the built worker, the instructions and `data/claims/`.
 3. **Code decides, the model does not.** Scoring and the final recommendation are deterministic code with tests. No model grades another model.
-4. **One test stops at $4.50** (`LIMIT_MICROS` in `src/agent/setup.ts`). It is enforced before each call, using a worst-case estimate, across all worlds together. Develop with the mock model, then with the cheapest model on 2 claims.
+4. **One test stops at $2.70, all tests together at $3.00** (`src/agent/setup.ts`). It is enforced before each call, using a worst-case estimate, across all worlds together. Develop with the mock model, then with the cheapest model on 2 claims.
 5. **This repository is public. No secrets in git, prompts, logs, screenshots or worlds.** Model access goes through a Sprites connector. The one scoped Sprites token lives only on the origin, outside the project folder. No personal names, email addresses, account or organisation names in files. A committed secret counts as leaked: revoke it, do not only delete it.
 6. **All claims are synthetic and say so.** No real people, insurers, policies or logos.
 7. **Claimworlds never pays, denies or changes a real claim.** It recommends which model to use.

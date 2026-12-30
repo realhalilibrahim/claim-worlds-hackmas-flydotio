@@ -11,7 +11,7 @@ import { emptyMemory, loadMemory, saveMemory, type Memory } from "../src/agent/m
 import { ownerServer } from "../src/agent/owner-page.ts";
 import { demoCatalog, WATCH } from "../src/agent/setup.ts";
 import { triage } from "../src/agent/triage.ts";
-import { readClaims } from "../src/claims/files.ts";
+import { parseClaims, readClaims } from "../src/claims/files.ts";
 import { MODELS } from "../src/world/strategies.ts";
 
 const OPUS = "anthropic/claude-opus-5.6";
@@ -102,7 +102,7 @@ test("the estimate follows the price of the model under test", () => {
   const claims = readClaims();
   const cheap = estimateMicros(claims, { ...MODELS, strong: model("a/b", 1, 5) });
   const dear = estimateMicros(claims, MODELS);
-  assert.ok(cheap < dear && dear > 1_000_000 && dear < 4_000_000, String(dear));
+  assert.ok(cheap < dear && dear > 600_000 && dear < 2_000_000, String(dear));
 });
 
 test("memory survives a restart, and a damaged file is not replaced", (t) => {
@@ -119,14 +119,15 @@ test("memory survives a restart, and a damaged file is not replaced", (t) => {
 
 test("only the owner's own page can say yes, and it serves nothing else", async (t) => {
   const answers: [string, boolean][] = [];
-  const server = ownerServer({ state: () => ({ note: "<script>" }), answer: (id, yes) => { if (answers.length) throw new Error("again"); answers.push([id, yes]); } }).listen(0);
+  let uploads = 0;
+  const server = ownerServer({ state: () => ({ note: "<script>" }), answer: (id, yes) => { if (answers.length) throw new Error("again"); answers.push([id, yes]); }, claims: (files) => { if (files !== "sample") parseClaims(files); uploads += 1; } }).listen(0);
   await new Promise((r) => server.once("listening", r));
   t.after(() => server.close());
   const url = `http://localhost:${(server.address() as AddressInfo).port}`;
   const html = await (await fetch(url)).text();
   assert.ok(html.includes("Yes, start the test"));
   assert.match((await fetch(`${url}/state.json`)).headers.get("content-type") ?? "", /^application\/json/);
-  for (const path of ["/app.js", "/replay.json", "/data/key/answers.json", "/assets/../../package.json"]) assert.equal((await fetch(url + path)).status, 404, path);
+  for (const path of ["/owner.js", "/replay.json", "/data/key/answers.json", "/assets/../../package.json"]) assert.equal((await fetch(url + path)).status, 404, path);
   const post = (site: string, body: string) => fetch(`${url}/answer`, { method: "POST", redirect: "manual", headers: { "Content-Type": "application/x-www-form-urlencoded", "Sec-Fetch-Site": site }, body });
   const yes = new URLSearchParams({ model: OPUS, answer: "yes" }).toString();
   assert.equal((await post("cross-site", yes)).status, 403);
@@ -134,7 +135,15 @@ test("only the owner's own page can say yes, and it serves nothing else", async 
   assert.equal((await post("same-origin", `${yes}&x=${"x".repeat(2000)}`)).status, 413);
   assert.equal((await post("same-origin", "model=a&answer=maybe")).status, 400);
   assert.deepEqual(answers, []);
-  assert.equal((await post("same-origin", yes)).status, 303);
+  assert.equal((await post("same-origin", yes)).status, 202);
   assert.equal((await post("same-origin", yes)).status, 409);
   assert.deepEqual(answers, [[OPUS, true]]);
+  const send = (site: string, body: unknown) => fetch(`${url}/claims`, { method: "POST", headers: { "Content-Type": "application/json", "Sec-Fetch-Site": site }, body: JSON.stringify(body) });
+  assert.equal((await send("cross-site", { sample: true })).status, 403);
+  const refused = await send("same-origin", { files: { "../x.txt": "a", "settled.csv": "" } });
+  assert.equal(refused.status, 400);
+  assert.match(await refused.text(), /One folder per claim|one folder per claim/);
+  assert.equal(uploads, 0);
+  assert.equal((await send("same-origin", { sample: true })).status, 202);
+  assert.equal(uploads, 1);
 });

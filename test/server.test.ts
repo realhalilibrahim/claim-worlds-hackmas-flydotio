@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { connect, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { sampleSet } from "../src/claims/files.ts";
 import { buildReplay } from "../src/score/replay.ts";
-import type { KeyEntry } from "../src/score/score.ts";
 import { pageServer } from "../src/server.ts";
 import type { Result } from "../src/world/worker.ts";
 
@@ -27,14 +27,15 @@ test("the server shows the page and the replay, and nothing else", async (t) => 
     const socket = connect(port, "localhost", () => socket.write(`GET ${path} HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n`));
     socket.on("data", (d) => { text += String(d); }).on("end", () => resolve(text)).on("error", reject);
   });
-  for (const path of ["/../data/key/answers.json", "/%2e%2e/data/key/answers.json", "/..%2fpackage.json", "/%", "/missing.html", "/owner.html", "/owner.js"])
+  for (const path of ["/../data/key/answers.json", "/%2e%2e/data/key/answers.json", "/..%2fpackage.json", "/%", "/missing.html", "/state.json", "/claims"])
     assert.match(await raw(path), /^HTTP\/1\.1 404/, path);
 });
 
 test("a replay holds every claim, its file and its decision", () => {
-  const key = JSON.parse(readFileSync("data/key/answers.json", "utf8")) as KeyEntry[];
+  const set = sampleSet();
+  const { key } = set;
   const results: Result[] = key.map((k) => ({ claim_id: k.claim_id, world: 1, model: "m", status: "answered", decision: k.decision, payout_cents: k.payout_cents, reasons: [], cost_micros: 0, attempts: 1, finished_ms: 0 }));
-  const replay = buildReplay({ mock: true, measuredOn: null, key, worlds: new Map([[1, results], [2, results]]) });
+  const replay = buildReplay({ mock: true, measuredOn: null, set, worlds: new Map([[1, results], [2, results]]) });
   assert.equal(replay.claims.length, 24);
   assert.ok(replay.claims.every((c) => c.documents["policy.txt"]));
   assert.deepEqual(replay.decisions.map((d) => d.verdict), ["keep", "keep", "keep"]);

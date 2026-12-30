@@ -48,10 +48,12 @@ export class Sprites {
   async everyMorning(name: string, automation: string, cron: string, timezone: string, argv: string[]): Promise<void> {
     await this.#call("PUT", `/sprites/${enc(name)}/automations/${enc(automation)}`, { when: { type: "cron", expression: cron, timezone }, action: { type: "exec", argv, timeout: 300 } });
   }
-  /** A token for the agent's own Sprite. It can only touch Sprites whose names start with the prefix. */
-  async mint(description: string, prefix: string, ttlSeconds: number): Promise<string> {
-    const actions = ["read", "create", "exec", "fs", "start", "stop", "destroy", "checkpoint", "fork", "update"];
-    const [made] = await this.#call("POST", "/tokens", { description, ttl: ttlSeconds, name_prefix: prefix, max_sprites: 200, sprites: { "*": actions } }, false);
+  /**
+   * A token for the agent's own Sprite. Fly.io lets only an administrator open Sprites whose names a connector
+   * policy covers, so this one cannot be narrower. It is limited in time and in how many Sprites it may open.
+   */
+  async mint(description: string, ttlSeconds: number, maxSprites: number): Promise<string> {
+    const [made] = await this.#call("POST", "/tokens", { description, ttl: ttlSeconds, max_sprites: maxSprites }, false);
     if (typeof made?.token !== "string") throw new SpritesError(200, "no token came back");
     return made.token;
   }

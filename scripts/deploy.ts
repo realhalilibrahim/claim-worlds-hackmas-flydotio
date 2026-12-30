@@ -35,9 +35,9 @@ await run(`mkdir -p ${STATE}/runs/latest ${STATE}/agent && ln -sfn ${STATE}/runs
 await run(process.argv.includes("--replace-replay") ? `cp ${HOME}/first-replay.json ${STATE}/runs/latest/replay.json` : `test -f ${STATE}/runs/latest/replay.json || cp ${HOME}/first-replay.json ${STATE}/runs/latest/replay.json`);
 
 const gateway = await run(`sprite-env connectors find openrouter | node -e 'let t="";process.stdin.on("data",d=>t+=d).on("end",()=>{const c=JSON.parse(t);if(c.match!=="connected")process.exit(1);console.log(c.connector.gateway_base_url)})'`);
-if ((await run(`test -s ${STATE}/token && echo yes || echo no`)) === "no") {
-  console.log("Giving the agent its own narrow token");
-  await sprites.write(NAME, `${STATE}/token`, await sprites.mint("claimworlds agent", "cw-run-", 4 * 86_400));
+if (process.argv.includes("--new-token") || (await run(`test -s ${STATE}/token && echo yes || echo no`)) === "no") {
+  console.log("Giving the agent its own token: three days, at most 60 Sprites");
+  await sprites.write(NAME, `${STATE}/token`, await sprites.mint("claimworlds agent", 3 * 86_400, 60));
 }
 await run(`sudo chown -R sprite:sprite ${STATE} ${HOME} && chmod 600 ${STATE}/token`);
 await sprites.write(NAME, `${STATE}/env.sh`, [

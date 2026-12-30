@@ -33,14 +33,11 @@ What we sell is peace of mind: a new model is out, and you already know whether 
 
 ## Sound
 
-No stock music and no music bed. The sound of the brand is made of its own things: cat steps in snow, a cardboard box, a purr.
-
-The signature is five short notes, one per world, then one lower answer note that purrs: its volume trembles about 25 times a second, like a cat. `brand/sound.mp3`. Voice: English, calm, never excited.
+No music, no notes and no bells. Only a calm English voice and, very quietly, sounds of the brand's own things: a cardboard box, a purr.
 
 ## Files
 
 - `brand/mark.svg`, `brand/lockup.svg`
 - `brand/five-worlds.jpg`: the whole idea in one picture
-- `brand/intro.mp4`: 26 second opening
 
-The picture and the video are illustrations. Their outcomes are not measured results, and they say so. The cat and box footage was made with generative image and video models; rings, tracks, text and sound were made in code.
+The picture is an illustration. Its outcomes are not measured results, and it says so. The cat and box footage was made with generative image and video models; rings, tracks, text and sound were made in code.
