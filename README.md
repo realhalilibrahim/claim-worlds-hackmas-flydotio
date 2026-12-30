@@ -6,6 +6,8 @@
 
 *Illustration, not a measured result. [Watch the 26 second intro](brand/intro.mp4).*
 
+**Live: [cw-live-catsq.sprites.app](https://cw-live-catsq.sprites.app)**
+
 > **Status:** being built during [Fly.io Hack-mas 2026](https://fly.io/hackmas/). There are no measured results yet. When there are, they will appear here with the run that produced them.
 
 ## The problem

@@ -16,7 +16,8 @@ export function spritesFromEnv(): Sprites {
   const { SPRITES_TOKEN, SPRITES_TOKEN_FILE } = process.env;
   return new Sprites(SPRITES_TOKEN ?? (SPRITES_TOKEN_FILE ? readFileSync(SPRITES_TOKEN_FILE, "utf8").trim() : ""));
 }
-export const newRunId = (): string => Date.now().toString(36);
+/** Worlds are called cw-run-..., which is all the agent's own token may touch. */
+export const newRunId = (): string => `run-${Date.now().toString(36)}`;
 
 /** One full test: all claims, all worlds, stored before anything is said about it. */
 export async function measure({ mock, models, limitMicros, note, log = () => {} }: MeasureOptions): Promise<{ decisions: Decision[]; spentMicros: number }> {

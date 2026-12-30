@@ -7,7 +7,7 @@ Work from top to bottom. Tick a task only when "Done when" is true.
 ## Wednesday 30 December, evening: remove the unknowns
 
 - [x] **1. Skeleton.** Commands from `AGENTS.md`, tests running. *Done when* `npm test` passes on a clean clone.
-- [ ] **2. Sprite spike.** Answer all five questions in `docs/ARCHITECTURE.md` on real Sprites. *Done when* the answers are written there and one fork with a closed network has called a cheap model through the gateway and stayed awake for 5 minutes.
+- [x] **2. Sprite spike.** Answer all five questions in `docs/ARCHITECTURE.md` on real Sprites. *Done when* the answers are written there and one fork with a closed network has called a cheap model through the gateway and stayed awake for 5 minutes.
 - [x] **3. Rules and key.** Payout rules in code with tests. *Done when* tests cover every difficulty in `docs/DATA.md`.
 
 ## Thursday 31 December: a real run
@@ -19,7 +19,7 @@ Work from top to bottom. Tick a task only when "Done when" is true.
 - [x] **8a. The personal agent.** News, rules, one question, memory, owner's page. *Done when* tests cover all of it and the mock round works from a terminal.
 - [ ] **8b. The agent on a Sprite.** Daily automation, live model list, private owner page. *Done when* it left a note by itself and a yes on the private page started a run.
 - [x] **8c. Runner and report card.** *Done when* tests run five closed worlds against a stand-in for the Sprites API. That stand-in follows the docs; the real API has not been tried yet.
-- [ ] **8. Five worlds on Sprites.** *Done when* 2 claims run in all five worlds with the cheapest model, and all worlds are deleted afterwards.
+- [x] **8. Five worlds on Sprites.** *Done when* 2 claims run in all five worlds with the cheapest model, and all worlds are deleted afterwards.
 - [x] **9. Page.** Three states, from a recorded run. *Done when* it works at phone and desktop width from a stored mock run.
 
 ## Friday 1 January: measure, show, submit

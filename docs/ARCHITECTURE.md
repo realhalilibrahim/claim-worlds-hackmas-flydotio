@@ -48,16 +48,22 @@ Document text does go to the model provider, through the gateway. Say "the only 
 
 Sources: [forking](https://docs.fly.io/sprites/concepts/checkpoints.md), [limits](https://docs.fly.io/sprites/sprites-2/overview.md), [egress](https://docs.fly.io/sprites/sprites-2/egress-policies.md), [connectors](https://docs.fly.io/sprites/sprites-2/connectors.md), [tokens](https://docs.fly.io/sprites/sprites-2/scoped-tokens.md), [sleep and errors](https://docs.fly.io/sprites/sprites-2/troubleshooting.md).
 
-## To verify on a real Sprite before building on it
+## Checked on real Sprites, 30 December 2026
 
-| Question | If the answer is no |
+| Question | Answer |
 |---|---|
-| Does the gateway still work in a Sprite whose policy denies `*`? | Origin makes the model calls; worlds only read files and return results |
-| Does connector access by the prefix `cw-` cover new forks at once? | Use a label on `cw-base`; forks copy labels |
-| Do five forks wake and run at the same time? | Run them in turns and say so on the page |
-| Which path does the OpenRouter connector expect for chat completions? | Read `usage_snippet` from the connector |
-| Can one service be public while another on the same Sprite stays private? | Put the owner's page on its own Sprite |
-| Can a scoped token limited to `cw-` fork, exec and delete? | Widen only the missing permission |
+| Does the gateway work in a Sprite whose policy denies `*`? | Yes. Other hosts do not even resolve |
+| Does access by the prefix `cw-` cover new forks at once? | Yes |
+| Do five forks wake and run at the same time? | Yes. Two claims in five worlds took 33 seconds from an empty account to all Sprites deleted |
+| Which path does the OpenRouter connector expect? | `/v1/chat/completions` after the gateway base URL |
+| Can one service be public while another stays private? | Yes. The owner's page sends strangers to the Fly.io sign-in |
+| Is there a key inside a world? | No. We looked for one in its environment |
+
+Learned the hard way: an account without credit answers `402`. A refused call never counts against a model, and a test does not start if the account cannot pay for it.
+
+## The live Sprite
+
+`npm run deploy` sets up `cw-live`: the public page (service `http`), the owner's page (service `owner`) and the daily automation. Memory and runs live in `/home/sprite/state` and survive a new version. The agent's own token can only touch Sprites named `cw-run-...` and expires after four days.
 
 ## Budget guard
 

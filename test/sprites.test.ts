@@ -15,7 +15,7 @@ import { Sprites, SpritesError } from "../src/sprites/client.ts";
 import { MODELS } from "../src/world/strategies.ts";
 
 /** Behaves like the Sprites API as its documentation describes it, with a folder for every Sprite. Not proof that the real one agrees. */
-async function fakeSprites(t: TestContext, options: { breakWorld?: string } = {}) {
+async function fakeSprites(t: TestContext, options: { breakWorld?: string; credit?: number } = {}) {
   const root = mkdtempSync(join(tmpdir(), "cw-sprites-"));
   const calls: string[] = [];
   const closed = new Set<string>();
@@ -42,6 +42,7 @@ async function fakeSprites(t: TestContext, options: { breakWorld?: string } = {}
     if (action === "fork") { cpSync(snapshots.get(body.id)!, join(root, body.new_sprite_name), { recursive: true }); if (closed.has(name)) closed.add(body.new_sprite_name); return new Response('{"type":"fork"}\n'); }
     assert.equal(action, "exec");
     const [program, ...args] = body.argv as string[];
+    if (args[1]?.includes("total_credits")) return json({ type: "exec", exit_status: 0, stdout: `${options.credit ?? 5}\n`, stderr: "" });
     if (args[1]?.includes("sprite-env")) return json({ type: "exec", exit_status: 0, stdout: "http://sprite.internal/v1/gateway/openrouter/x/chat/completions\n", stderr: "" });
     const env = { PATH: process.env.PATH, ...body.env, ...(body.env?.HOME_DIR ? { HOME_DIR: join(dir, body.env.HOME_DIR) } : {}), ...(body.env?.CHAT_URL ? { CHAT_URL: modelUrl } : {}) };
     if (args[0] === "src/world/main.ts") {
@@ -77,6 +78,13 @@ test("five closed worlds run real worker code, survive one interruption and are 
 test("if one world never finishes there is no result, and everything is still removed", async (t) => {
   const fake = await fakeSprites(t, { breakWorld: "w5" });
   await assert.rejects(runOnSprites(fake.sprites, { runId: "t", models: MODELS, limitMicros: 5_000_000, claims: readClaims().slice(0, 1), only: ["auto-01"] }));
+  assert.deepEqual(fake.left(), []);
+});
+
+test("an empty model account is noticed before any world opens", async (t) => {
+  const fake = await fakeSprites(t, { credit: 0 });
+  await assert.rejects(runOnSprites(fake.sprites, { runId: "t", models: MODELS, limitMicros: 5_000_000, claims: readClaims() }), /holds \$0\.00/);
+  assert.equal(fake.calls.filter((c) => c.endsWith(" fork")).length, 0);
   assert.deepEqual(fake.left(), []);
 });
 

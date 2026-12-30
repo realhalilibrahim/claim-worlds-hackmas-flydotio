@@ -4,7 +4,7 @@ import type { Watch } from "./triage.ts";
 
 /** The owner's choices. */
 export const WATCH: Watch = { today: MODELS.today, inUse: [MODELS.today.id, MODELS.cheap.id], providers: ["anthropic", "openai", "google"], maxPriceRatio: 3 };
-export const LIMIT_MICROS = 9_000_000;
+export const LIMIT_MICROS = 4_500_000;
 
 export const demoCatalog = (): unknown => JSON.parse(readFileSync("data/demo/catalog.json", "utf8"));
 

@@ -6,7 +6,11 @@ export interface Request { model: ModelPrice; system: string; user: string }
 export type CallModel = (request: Request) => Promise<Reply>;
 
 /** The gateway or provider turned the call away before any model ran, so nothing was billed. */
-export class NotBilled extends Error {}
+export class NotBilled extends Error {
+  /** Waiting may help, for example when a provider is busy. Without credit or access it does not. */
+  readonly temporary: boolean;
+  constructor(message: string, temporary: boolean) { super(message); this.temporary = temporary; }
+}
 
 /** An upper bound: English text has far fewer than one token per two characters. */
 export function worstCaseMicros({ model, system, user }: Request): number {
@@ -27,7 +31,10 @@ export function gatewayModel(chatUrl: string, fetcher: typeof fetch = fetch): Ca
         messages: [{ role: "system", content: request.system }, { role: "user", content: request.user }],
       }),
     });
-    if (!response.ok) throw new NotBilled(`model gateway answered ${response.status}`);
+    if (!response.ok) {
+      const detail = (await response.text().catch(() => "")).slice(0, 200);
+      throw new NotBilled(`the model gateway answered ${response.status}: ${detail}`, response.status === 429 || response.status >= 500);
+    }
     const body = (await response.json()) as {
       choices?: { message?: { content?: string | null } }[];
       usage?: { prompt_tokens?: number; completion_tokens?: number };

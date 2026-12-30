@@ -1,5 +1,6 @@
 import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { parseAnswer } from "./answer.ts";
 import { NotBilled, worstCaseMicros, type CallModel } from "./models.ts";
 import { buildPrompt } from "./prompt.ts";
@@ -19,13 +20,15 @@ export interface Result {
   finished_ms: number;
 }
 
-export interface WorldOutcome { finished: boolean; spentMicros: number }
+export interface WorldOutcome { finished: boolean; spentMicros: number; problem?: string }
+
+const PAUSES_MS = [2_000, 8_000, 20_000, 40_000];
 
 /**
  * Works through every claim in one world. Each result is written at once, so a world that is
  * stopped can start again and carry on. `allowanceMicros` is this world's fixed share of the budget.
  */
-export async function runWorld(dir: string, strategy: Strategy, callModel: CallModel, allowanceMicros: number, models: Models = MODELS): Promise<WorldOutcome> {
+export async function runWorld(dir: string, strategy: Strategy, callModel: CallModel, allowanceMicros: number, models: Models = MODELS, pause: (ms: number) => Promise<unknown> = sleep): Promise<WorldOutcome> {
   const file = join(dir, "results.jsonl");
   const done = readResults(file);
   // Rewrite what we could read, so new lines never join a line that was cut off.
@@ -44,12 +47,13 @@ export async function runWorld(dir: string, strategy: Strategy, callModel: CallM
 
     let cost = 0;
     let attempts = 0;
+    let refusals = 0;
     let answer = null;
     while (!answer && attempts < 2) {
       if (spent + cost + worstCaseMicros(request) > allowanceMicros) {
         // Keep what a first attempt already cost, or a restart would forget it.
         if (attempts > 0) write(file, { claim_id: id, world: strategy.world, model: model.id, status: "failed", decision: null, payout_cents: null, reasons: ["budget reached"], cost_micros: cost, attempts, finished_ms: elapsed() });
-        return { finished: false, spentMicros: spent + cost };
+        return { finished: false, spentMicros: spent + cost, problem: "budget reached" };
       }
       attempts += 1;
       try {
@@ -57,8 +61,16 @@ export async function runWorld(dir: string, strategy: Strategy, callModel: CallM
         cost += reply.costMicros;
         answer = parseAnswer(reply.text);
       } catch (error) {
+        if (error instanceof NotBilled) {
+          // The model never saw this claim, so it must not count against the model.
+          attempts -= 1;
+          const wait = PAUSES_MS[refusals++];
+          if (!error.temporary || wait === undefined) return { finished: false, spentMicros: spent + cost, problem: error.message };
+          await pause(wait);
+          continue;
+        }
         // A broken connection may still have been billed, so count it in full.
-        if (!(error instanceof NotBilled)) cost += worstCaseMicros(request);
+        cost += worstCaseMicros(request);
       }
     }
     write(file, {

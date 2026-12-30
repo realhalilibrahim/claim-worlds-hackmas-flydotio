@@ -4,7 +4,7 @@ import { estimateMicros } from "../agent/estimate.ts";
 import { Budget } from "../score/budget.ts";
 import type { Sprites } from "../sprites/client.ts";
 import { STRATEGIES, type Models } from "../world/strategies.ts";
-import type { Result } from "../world/worker.ts";
+import type { Result, WorldOutcome } from "../world/worker.ts";
 
 const HOME = "/home/sprite/claimworlds";
 const NODE_TS = "process.exit(process.features.typescript ? 0 : 1)";
@@ -43,6 +43,10 @@ export async function runOnSprites(sprites: Sprites, { runId, models, limitMicro
     const found = await node(base, FIND_CHAT_URL);
     const chatUrl = found.stdout.trim();
     if (found.exitStatus !== 0 || !chatUrl.startsWith("http://sprite.internal/")) throw new Error(`no model connector for ${base}: ${found.stderr.slice(-300)}`);
+    // Better to find an empty account now than halfway through five worlds.
+    const credit = Number((await node(base, CREDIT, { CHAT_URL: chatUrl })).stdout);
+    const needed = estimateMicros(claims, models) / 1e6;
+    if (Number.isFinite(credit) && credit < needed) throw new Error(`the model account holds $${credit.toFixed(2)}, and this test needs about $${needed.toFixed(2)}`);
     await sprites.checkpoint(base, "ready");
 
     const budget = new Budget(limitMicros);
@@ -57,18 +61,20 @@ export async function runOnSprites(sprites: Sprites, { runId, models, limitMicro
       const env = { WORLD: String(world), SHARE_MICROS: String(share), CHAT_URL: chatUrl, MODELS_JSON: JSON.stringify(models) };
       // One command may last ten minutes. The worker carries on where it stopped, so a long run just takes more turns.
       let finished = false;
+      let problem = "";
       for (let turn = 0; turn < 4 && !finished; turn++) {
         try {
           const run = await sprites.exec(name, ["node", "src/world/main.ts"], { dir: HOME, env, timeoutMs: 590_000 });
           if (run.exitStatus !== 0) throw new Error(run.stderr.slice(-300));
-          finished = (JSON.parse(run.stdout) as { finished: boolean }).finished;
-          if (!finished) break;
+          const outcome = JSON.parse(run.stdout) as WorldOutcome;
+          finished = outcome.finished;
+          if (!finished) { problem = outcome.problem ?? ""; break; }
         } catch (error) { log(`World ${world} was interrupted: ${error instanceof Error ? error.message : "unknown"}`); }
       }
       const { stdout } = await sprites.exec(name, ["cat", "results.jsonl"], { dir: HOME });
       const results = stdout.split("\n").filter(Boolean).map((l) => JSON.parse(l) as Result);
       budget.settle(name, results.reduce((sum, r) => sum + r.cost_micros, 0));
-      if (!finished) throw new Error(`world ${world} (${label}) did not finish`);
+      if (!finished) throw new Error(`world ${world} (${label}) did not finish${problem ? `: ${problem}` : ""}`);
       worlds.set(world, results);
       log(`World ${world} finished`);
     }));
@@ -90,3 +96,5 @@ export function split(limitMicros: number, claims: Record<string, string>[], mod
 const UNPACK = `const fs=require("fs"),p=require("path"),h=process.env.HOME_DIR;for(const[n,t]of Object.entries(JSON.parse(fs.readFileSync(h+"/bundle.json","utf8")))){const f=p.join(h,n);fs.mkdirSync(p.dirname(f),{recursive:true});fs.writeFileSync(f,t)}fs.rmSync(h+"/bundle.json")`;
 /** Asks the Sprite which connector it may use, then tries the usual addresses. Listing models costs nothing. */
 const FIND_CHAT_URL = `const c=JSON.parse(require("child_process").execFileSync("sprite-env",["connectors","find","openrouter"],{encoding:"utf8"}));if(c.match!=="connected"){console.error(c.match+" "+JSON.stringify(c.next_step??""));process.exit(1)}const b=c.connector.gateway_base_url.replace(/\\/$/,"");(async()=>{for(const p of["","/v1","/api/v1"]){const r=await fetch(b+p+"/models").catch(()=>null);const j=r&&r.ok?await r.json().catch(()=>null):null;if(j&&Array.isArray(j.data)){console.log(b+p+"/chat/completions");return}}console.error("no address answered with a model list");process.exit(1)})()`;
+/** Prints what is left on the model account, or a word if the account does not say. */
+const CREDIT = `fetch(process.env.CHAT_URL.replace("chat/completions","credits")).then(r=>r.json()).then(j=>console.log(j.data.total_credits-j.data.total_usage)).catch(()=>console.log("unknown"))`;

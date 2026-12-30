@@ -54,12 +54,24 @@ test("bad answers get one retry, then count as failed with their cost", async (t
   assert.deepEqual([result?.status, result?.attempts, result?.cost_micros], ["failed", 2, 10]);
 });
 
-test("a refused call costs nothing, a broken one is counted in full", async (t) => {
-  for (const [error, expected] of [[new NotBilled("429"), 0], [new Error("socket closed"), 1]] as const) {
-    const dir = world(t, ["auto-01"]);
-    const { spentMicros } = await runWorld(dir, strong, async () => { throw error; }, 1_000_000);
-    assert.equal(Math.sign(spentMicros), expected);
-  }
+test("a call the model never saw is not held against the model", async (t) => {
+  const dir = world(t, ["auto-01"]);
+  const waits: number[] = [];
+  const pause = async (ms: number) => { waits.push(ms); };
+  const noCredit = await runWorld(dir, strong, async () => { throw new NotBilled("402: no credit", false); }, 1_000_000, MODELS, pause);
+  assert.deepEqual([noCredit.finished, noCredit.problem, noCredit.spentMicros, waits.length], [false, "402: no credit", 0, 0]);
+  assert.deepEqual(readResults(join(dir, "results.jsonl")), []);
+  let calls = 0;
+  const busyTwice: CallModel = async () => { if (++calls < 3) throw new NotBilled("429", true); return { text: good, costMicros: 5 }; };
+  assert.equal((await runWorld(dir, strong, busyTwice, 1_000_000, MODELS, pause)).finished, true);
+  assert.deepEqual([waits.length, readResults(join(dir, "results.jsonl"))[0]?.attempts], [2, 1]);
+  const always = await runWorld(world(t, ["auto-01"]), strong, async () => { throw new NotBilled("503", true); }, 1_000_000, MODELS, pause);
+  assert.equal(always.finished, false);
+});
+
+test("a broken connection is counted in full", async (t) => {
+  const { spentMicros } = await runWorld(world(t, ["auto-01"]), strong, async () => { throw new Error("socket closed"); }, 1_000_000);
+  assert.ok(spentMicros > 0);
 });
 
 test("five greedy worlds together never pass the limit", async (t) => {

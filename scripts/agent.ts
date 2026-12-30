@@ -5,6 +5,7 @@
  *   approve | decline  the same answers from a terminal: approve <model id>
  * --mock uses a saved list of real releases and the stand-in model.
  */
+import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { answer, finish, morning, stop, type MorningNote } from "../src/agent/agent.ts";
@@ -30,6 +31,11 @@ const memory = () => loadMemory(file, process.env.SINCE ?? (mock ? "2026-12-18" 
 const readNote = (): MorningNote | null => (existsSync(noteFile) ? (JSON.parse(readFileSync(noteFile, "utf8")) as MorningNote) : null);
 const say = (text: string): void => { writeFileSync(statusFile, text); console.log(text); };
 
+/** A Sprite falls asleep when nobody is looking, which would break off a test. Elsewhere there is nothing to do. */
+function stayAwake(on: boolean): void {
+  try { execFileSync("sprite-env", on ? ["keep-awake", "--for", "45m"] : ["keep-awake", "--release"], { stdio: "ignore" }); } catch { /* not on a Sprite */ }
+}
+
 async function check(): Promise<void> {
   const url = process.env.CATALOG_URL;
   if (!mock && !url) throw new Error("set CATALOG_URL to the model list behind the connector, or use --mock");
@@ -50,6 +56,7 @@ async function reply(modelId: string, yes: boolean): Promise<void> {
   if (note) writeFileSync(noteFile, JSON.stringify({ ...note, question: null }, null, 2));
   if (!yes) { say("Fine. I will not ask about it again."); return; }
   say("Testing now. This can take a few minutes.");
+  stayAwake(true);
   try {
     const models = { ...MODELS, strong: answered.models[modelId]!.model };
     const { decisions, spentMicros } = await measure({ mock, models, limitMicros: LIMIT_MICROS, note: note ?? undefined, log: console.log });
@@ -61,6 +68,8 @@ async function reply(modelId: string, yes: boolean): Promise<void> {
     saveMemory(file, stopped.memory);
     say(stopped.text);
     console.error(error);
+  } finally {
+    stayAwake(false);
   }
 }
 

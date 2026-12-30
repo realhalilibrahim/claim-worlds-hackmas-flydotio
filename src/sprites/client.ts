@@ -36,6 +36,26 @@ export class Sprites {
     try { await this.#call("DELETE", `/sprites/${enc(name)}`); } catch (error) { if (!(error instanceof SpritesError && error.status === 404)) throw error; }
   }
 
+  async info(name: string): Promise<Record<string, unknown> | null> {
+    try { return (await this.#call("GET", `/sprites/${enc(name)}`))[0] ?? null; } catch (error) { if (error instanceof SpritesError && error.status === 404) return null; throw error; }
+  }
+  async service(name: string, service: string, port: number, argv: string[]): Promise<void> {
+    await this.#call("PUT", `/sprites/${enc(name)}/services/${enc(service)}`, { endpoint: { port, protocol: "http" }, restart: "always", process: { argv } });
+  }
+  async restartService(name: string, service: string): Promise<void> { await this.#call("POST", `/sprites/${enc(name)}/services/${enc(service)}/restart`); }
+  /** Opens only the service named `http`. Every other service keeps its private URL. */
+  async openHttp(name: string): Promise<void> { await this.#call("PUT", `/sprites/${enc(name)}`, { url_settings: { auth: "public" } }); }
+  async everyMorning(name: string, automation: string, cron: string, timezone: string, argv: string[]): Promise<void> {
+    await this.#call("PUT", `/sprites/${enc(name)}/automations/${enc(automation)}`, { when: { type: "cron", expression: cron, timezone }, action: { type: "exec", argv, timeout: 300 } });
+  }
+  /** A token for the agent's own Sprite. It can only touch Sprites whose names start with the prefix. */
+  async mint(description: string, prefix: string, ttlSeconds: number): Promise<string> {
+    const actions = ["read", "create", "exec", "fs", "start", "stop", "destroy", "checkpoint", "fork", "update"];
+    const [made] = await this.#call("POST", "/tokens", { description, ttl: ttlSeconds, name_prefix: prefix, max_sprites: 200, sprites: { "*": actions } }, false);
+    if (typeof made?.token !== "string") throw new SpritesError(200, "no token came back");
+    return made.token;
+  }
+
   /** Never sent twice, because the command may already have started. */
   async exec(name: string, argv: string[], options: { dir?: string; env?: Record<string, string>; timeoutMs?: number } = {}): Promise<ExecResult> {
     const timeout = options.timeoutMs ?? 60_000;
