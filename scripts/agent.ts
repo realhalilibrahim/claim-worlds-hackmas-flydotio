@@ -68,7 +68,10 @@ async function check(): Promise<void> {
   const claims = readClaims();
   const round = morning(memory(), catalog, WATCH, today(), (m) => estimateMicros(claims, { ...MODELS, strong: m }), LIMIT_MICROS);
   saveMemory(file, round.memory);
-  writeFileSync(noteFile, JSON.stringify(round.note, null, 2));
+  // While a question is open and nothing new came out, the owner keeps the news that led to it.
+  const before = readNote();
+  const same = round.note.news === 0 && before?.question && before.question.modelId === round.note.question?.modelId;
+  if (!same) writeFileSync(noteFile, JSON.stringify(round.note, null, 2));
   writeFileSync(statusFile, "");
   console.log(round.note.text);
   for (const s of round.note.skipped) console.log(`  left out: ${s.name}, ${s.reason}`);
