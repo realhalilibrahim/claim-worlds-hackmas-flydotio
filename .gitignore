@@ -5,3 +5,4 @@ dist/
 *.log
 runs/mock/
 .agent/
+runs/try/

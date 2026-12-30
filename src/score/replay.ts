@@ -3,6 +3,7 @@ import { documents } from "../claims/documents.ts";
 import { CLAIMS } from "../claims/set.ts";
 import { MODELS, STRATEGIES, type Models } from "../world/strategies.ts";
 import type { Result } from "../world/worker.ts";
+import { reportCard } from "./card.ts";
 import { decide } from "./decide.ts";
 import type { KeyEntry } from "./score.ts";
 
@@ -10,6 +11,7 @@ export interface RunInfo { mock: boolean; measuredOn: string | null; key: KeyEnt
 
 /** Everything the page needs in one file, so a replay calls no model and wakes no Sprite. */
 export function buildReplay({ mock, measuredOn, key, worlds, models = MODELS, note }: RunInfo) {
+  const decisions = decide(key, worlds);
   return {
     mock,
     measuredOn,
@@ -22,7 +24,8 @@ export function buildReplay({ mock, measuredOn, key, worlds, models = MODELS, no
       return { ...entry, documents: documents(facts) };
     }),
     results: Object.fromEntries(worlds),
-    decisions: decide(key, worlds),
+    decisions,
+    card: reportCard(decisions),
   };
 }
 export type Replay = ReturnType<typeof buildReplay>;

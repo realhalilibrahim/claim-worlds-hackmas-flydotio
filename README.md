@@ -20,7 +20,7 @@ The sources behind this, and their limits, are in [docs/EVIDENCE.md](docs/EVIDEN
 2. **Asks at most one question.** "Claude Opus 5.6 is worth a test. It should cost about $2. Shall I start?" Nothing is spent without a yes.
 3. **Opens five worlds.** One prepared computer is forked five times. Each world handles the same settled claims with a different strategy.
 4. **Counts the money.** Every payout is compared with the settled amount: overpaid, underpaid, model cost.
-5. **Leaves a short answer** for each claim type: switch, keep, or not enough evidence.
+5. **Fills in a report card.** For each claim type: is the new model a plus or a minus, how much money is that, and should you switch, keep, or wait for more evidence.
 6. **Remembers.** It never asks about the same model twice, and it never changes anything by itself.
 
 ## Try it

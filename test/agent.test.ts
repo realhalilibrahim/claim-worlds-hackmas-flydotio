@@ -64,10 +64,10 @@ test("only an open question can be answered, and only once", () => {
 
 test("a finished test is remembered in words and numbers, a broken one gives no advice", () => {
   const yes = answer(start().memory, OPUS, true, "2026-12-30");
-  const decision = { type: "auto", verdict: "switch", candidate: 4, why: "", calibration: {}, holdout: {} } as const;
-  const done = finish(yes, OPUS, [decision], 1_980_000, "2026-12-30");
+  const row = { type: "auto", sign: "minus", saved_cents: -31000, model_cost_micros: 0, claims: 8, verdict: "switch", world: 4 } as const;
+  const done = finish(yes, OPUS, [row], 1_980_000, "2026-12-30");
   assert.equal(done.memory.models[OPUS]?.status, "tested");
-  assert.match(done.text, /for \$1\.98\. Auto: switch to world 4\. Nothing has been changed/);
+  assert.match(done.text, /for \$1\.98\. Auto: a minus, \$310\.00 more paid wrongly, so switch to world 4\. Nothing has been changed/);
   const broken = stop(yes, OPUS, "budget reached", "2026-12-30");
   assert.match(broken.text, /no advice/);
   assert.notEqual(round(broken.memory, []).note.question?.modelId, OPUS);
@@ -120,7 +120,7 @@ test("memory survives a restart, and a damaged file is not replaced", (t) => {
 test("only the owner's own page can say yes, and names are shown as text", async (t) => {
   const answers: [string, boolean][] = [];
   const note: MorningNote = { on: "", news: 1, skipped: [{ name: "<script>x</script>", reason: "r" }], question: { modelId: OPUS, name: "Opus", estimateMicros: 1, limitMicros: 2 }, text: "Good morning." };
-  const server = ownerServer({ note: () => note, status: () => "", answer: (id, yes) => { if (answers.length) throw new Error("again"); answers.push([id, yes]); } }).listen(0);
+  const server = ownerServer({ note: () => note, status: () => "", tested: () => [], answer: (id, yes) => { if (answers.length) throw new Error("again"); answers.push([id, yes]); } }).listen(0);
   await new Promise((r) => server.once("listening", r));
   t.after(() => server.close());
   const url = `http://localhost:${(server.address() as AddressInfo).port}`;

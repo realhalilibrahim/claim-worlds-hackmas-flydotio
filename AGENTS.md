@@ -49,9 +49,9 @@ npm run mock        # all five worlds on this machine with a stand-in model
 npm run agent -- check --mock   # the morning round; also approve, decline, serve
 npm run dev         # the page on port 8080, showing runs/latest or the mock run
 
-# still to build, see docs/PLAN.md
-npm run measure     # full run on Sprites; prints the cost estimate and asks first
-npm run export      # writes a finished run as a static replay
+# real money below: only with the owner's yes. Needs SPRITES_TOKEN or SPRITES_TOKEN_FILE
+npm run measure -- --try 2 --cheap --limit 0.5   # real Sprites, a few cents; add --yes to start
+npm run measure     # the full run; shows the plan and cost, --yes starts it
 ```
 
 ## Working style

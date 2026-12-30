@@ -111,6 +111,13 @@ function finish() {
   $("#lead").textContent = "One answer for each claim type.";
   const cat = /** @type {HTMLImageElement} */ ($("#cat"));
   if (settled) { cat.src = "assets/awake.jpg"; cat.alt = "The cat is awake and looks at you"; }
+  $("#card-title").textContent = `Is ${modelName(run.models.strong.id)} a plus or a minus?`;
+  $("#card tbody").replaceChildren(...run.card.map((/** @type {any} */ row) => {
+    const sign = { plus: "Plus", minus: "Minus", same: "No difference", unclear: "Unclear" }[/** @type {"plus"} */ (row.sign)];
+    const money = row.saved_cents === 0 ? "No change" : `${usd(Math.abs(row.saved_cents))} ${row.saved_cents > 0 ? "less" : "more"} paid wrongly`;
+    const cost = row.model_cost_micros;
+    return el("tr", {}, el("th", { scope: "row" }, row.type), el("td", { class: `sign ${row.sign}` }, sign), el("td", {}, money), el("td", {}, cost === 0 ? "No change" : `${modelCost(Math.abs(cost))} ${cost > 0 ? "more" : "less"}`));
+  }));
   $("#decisions").replaceChildren(...run.decisions.map((/** @type {any} */ d) => {
     const s = run.strategies.find((/** @type {any} */ x) => x.world === d.candidate);
     const text = d.verdict === "switch" ? `Switch to world ${s.world}, ${s.name}` : d.verdict === "keep" ? "Keep today's setup" : "Not enough evidence";
@@ -119,6 +126,7 @@ function finish() {
   $("#decisions").hidden = false;
   for (const d of run.decisions) if (d.verdict !== "not enough evidence") $(`#band-${d.candidate}`).classList.add("chosen");
   drawEvidence();
+  $("#card").hidden = false;
   $("#evidence").hidden = false;
 }
 

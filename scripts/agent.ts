@@ -14,10 +14,8 @@ import { loadMemory, saveMemory } from "../src/agent/memory.ts";
 import { ownerServer } from "../src/agent/owner-page.ts";
 import { demoCatalog, LIMIT_MICROS, liveCatalog, WATCH } from "../src/agent/setup.ts";
 import { readClaims } from "../src/claims/files.ts";
-import { runLocally } from "../src/run/local.ts";
-import { decide } from "../src/score/decide.ts";
-import type { KeyEntry } from "../src/score/score.ts";
-import { mockModel } from "../src/world/models.ts";
+import { measure } from "../src/run/measure.ts";
+import { reportCard } from "../src/score/card.ts";
 import { MODELS } from "../src/world/strategies.ts";
 
 const args = process.argv.slice(2).filter((a) => a !== "--mock");
@@ -51,16 +49,13 @@ async function reply(modelId: string, yes: boolean): Promise<void> {
   const note = readNote();
   if (note) writeFileSync(noteFile, JSON.stringify({ ...note, question: null }, null, 2));
   if (!yes) { say("Fine. I will not ask about it again."); return; }
-  if (!mock) { say("Approved. The Sprites runner is not built yet, so nothing has started."); return; }
-  say("Testing now.");
+  say("Testing now. This can take a few minutes.");
   try {
-    const entry = answered.models[modelId]!;
-    const worlds = await runLocally(mockModel, { ...MODELS, strong: entry.model });
-    const key = JSON.parse(readFileSync("data/key/answers.json", "utf8")) as KeyEntry[];
-    const cost = [...worlds.values()].flat().reduce((sum, r) => sum + r.cost_micros, 0);
-    const done = finish(memory(), modelId, decide(key, worlds), cost, today());
+    const models = { ...MODELS, strong: answered.models[modelId]!.model };
+    const { decisions, spentMicros } = await measure({ mock, models, limitMicros: LIMIT_MICROS, note: note ?? undefined, log: console.log });
+    const done = finish(memory(), modelId, reportCard(decisions), spentMicros, today());
     saveMemory(file, done.memory);
-    say(`MOCK: ${done.text}`);
+    say(mock ? `MOCK: ${done.text}` : done.text);
   } catch (error) {
     const stopped = stop(memory(), modelId, "the test broke off", today());
     saveMemory(file, stopped.memory);
@@ -75,6 +70,6 @@ else if ((command === "approve" || command === "decline") && modelId) await repl
 else if (command === "serve") {
   const port = Number(process.env.OWNER_PORT ?? 8081);
   // `answer` checks first, so a double click is refused here and not halfway through a test.
-  ownerServer({ note: readNote, status: () => (existsSync(statusFile) ? readFileSync(statusFile, "utf8") : ""), answer: (id, yes) => { answer(memory(), id, yes, today()); void reply(id, yes); } })
+  ownerServer({ note: readNote, tested: () => Object.values(memory().models).filter((e) => e.status === "tested"), status: () => (existsSync(statusFile) ? readFileSync(statusFile, "utf8") : ""), answer: (id, yes) => { answer(memory(), id, yes, today()); void reply(id, yes); } })
     .listen(port, () => console.log(`Owner page on http://localhost:${port}. Keep its URL private.`));
 } else { console.error("Use: check, serve, approve <model id>, decline <model id>"); process.exitCode = 1; }

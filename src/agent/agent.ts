@@ -1,4 +1,4 @@
-import type { Decision } from "../score/decide.ts";
+import type { CardRow } from "../score/card.ts";
 import type { ModelNews } from "./catalog.ts";
 import type { Entry, Memory } from "./memory.ts";
 import { mostInteresting, triage, type Watch } from "./triage.ts";
@@ -51,15 +51,21 @@ export function answer(memory: Memory, modelId: string, yes: boolean, on: string
 }
 
 /** Writes down what a test showed, and says it in a few words. */
-export function finish(memory: Memory, modelId: string, decisions: Decision[], costMicros: number, on: string): { memory: Memory; text: string } {
+export function finish(memory: Memory, modelId: string, card: CardRow[], costMicros: number, on: string): { memory: Memory; text: string } {
   const entry = approved(memory, modelId);
-  const verdicts = decisions.map((d) => ({ type: d.type, verdict: d.verdict, world: d.candidate }));
-  const say = { switch: "switch", keep: "keep today's setup", "not enough evidence": "not enough evidence yet" } as const;
-  const lines = verdicts.map((v) => `${v.type}: ${say[v.verdict]}${v.verdict === "switch" ? ` to world ${v.world}` : ""}`).join("; ");
+  const lines = card.map((row) => `${row.type}: ${inWords(row)}`).join("; ");
   return {
-    memory: { ...memory, models: { ...memory.models, [modelId]: { ...entry, status: "tested", on, verdicts, costMicros } } },
+    memory: { ...memory, models: { ...memory.models, [modelId]: { ...entry, status: "tested", on, card, costMicros } } },
     text: `I tested ${entry.model.name} on your settled claims for ${usd(costMicros)}. ${lines[0]?.toUpperCase() ?? ""}${lines.slice(1)}. Nothing has been changed; that is up to you.`,
   };
+}
+
+/** The model as it comes, then the advice, which may be another way of using it. */
+export function inWords(row: CardRow): string {
+  const amount = usd(Math.abs(row.saved_cents) * 10_000);
+  const sign = { plus: `a plus, ${amount} less paid wrongly`, minus: row.saved_cents < 0 ? `a minus, ${amount} more paid wrongly` : "a minus, it failed more often", same: "no difference in payouts", unclear: "unclear, the two halves disagree" }[row.sign];
+  const advice = { switch: `switch to world ${row.world}`, keep: "keep today's setup", "not enough evidence": "not enough evidence to switch" }[row.verdict];
+  return `${sign}, so ${advice}`.replace("disagree, so", "disagree, and").replace(/, so (?=not enough)/, ", but ");
 }
 
 /** A test that did not finish gives no advice. The model is not asked about again by itself. */

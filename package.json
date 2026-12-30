@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "mock": "node scripts/run-local.ts",
     "dev": "node scripts/dev.ts",
+    "measure": "node scripts/measure.ts",
     "agent": "node scripts/agent.ts"
   },
   "devDependencies": { "@types/node": "^22.0.0", "typescript": "^5.9.0" }

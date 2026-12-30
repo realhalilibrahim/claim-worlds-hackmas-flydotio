@@ -53,4 +53,8 @@ Overpaid and underpaid are always shown separately. Underpaying a customer is no
 3. Otherwise check it on **holdout** claims, which played no part in the choice. If it has a lower error cost than world 1 and no more failed claims, the decision is **switch**.
 4. If calibration and holdout disagree, or it fails on more claims than world 1 in either half, the decision is **not enough evidence**. A tie keeps world 1.
 
+## Report card
+
+The owner's first question is simpler: is the new model a plus or a minus? `src/score/card.ts` compares world 2 with world 1 for each claim type, in money. If the two halves point in different directions, the answer is **unclear**. The agent keeps every card, so the owner builds up a history of models on their own claims.
+
 The page always shows the sample size. Four claims per split is a demonstration, not proof, and we say so.

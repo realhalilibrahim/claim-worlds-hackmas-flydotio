@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import type { Verdict } from "../score/decide.ts";
+import type { CardRow } from "../score/card.ts";
 import type { ModelNews } from "./catalog.ts";
 
 export type Status = "skipped" | "waiting" | "asked" | "approved" | "declined" | "tested" | "stopped";
@@ -8,7 +8,8 @@ export interface Entry {
   status: Status;
   on: string;
   reason?: string;
-  verdicts?: { type: string; verdict: Verdict; world: number }[];
+  /** The report card of a finished test. */
+  card?: CardRow[];
   costMicros?: number;
 }
 export interface Memory {
