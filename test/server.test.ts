@@ -24,7 +24,8 @@ test("the server shows the page and the replay, and nothing else", async (t) => 
   // Sent raw, because fetch would tidy the path up before sending it.
   const raw = (path: string) => new Promise<string>((resolve, reject) => {
     let text = "";
-    connect(port, "localhost", function () { this.end(`GET ${path} HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n`); }).on("data", (d) => { text += String(d); }).on("end", () => resolve(text)).on("error", reject);
+    const socket = connect(port, "localhost", () => socket.end(`GET ${path} HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n`));
+    socket.on("data", (d) => { text += String(d); }).on("end", () => resolve(text)).on("error", reject);
   });
   for (const path of ["/../data/key/answers.json", "/%2e%2e/data/key/answers.json", "/..%2fpackage.json", "/%", "/missing.html"])
     assert.match(await raw(path), /^HTTP\/1\.1 404/, path);
