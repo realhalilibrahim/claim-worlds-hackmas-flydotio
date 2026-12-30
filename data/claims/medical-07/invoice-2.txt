@@ -1,0 +1,6 @@
+Final invoice. Synthetic document.
+
+[T63] Physiotherapy, 9 sessions: $810.00
+[M431] Follow-up visit and X-ray: $275.35
+
+Total: $1,085.35

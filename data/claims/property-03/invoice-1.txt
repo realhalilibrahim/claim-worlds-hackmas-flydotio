@@ -1,0 +1,6 @@
+Final invoice. Synthetic document.
+
+[P230] Replace 22 roof tiles: $968.00
+[P230] Scaffold, one week: $640.00
+
+Total: $1,608.00

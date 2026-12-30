@@ -1,0 +1,6 @@
+Final invoice. Synthetic document.
+
+[M133] Specialist consultation: $260.00
+[M133] MRI scan, knee: $890.00
+
+Total: $1,150.00

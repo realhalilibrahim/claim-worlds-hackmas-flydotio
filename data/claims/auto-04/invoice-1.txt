@@ -1,0 +1,6 @@
+Final invoice. Synthetic document.
+
+[J402] Front wing, supply and fit: $655.00
+[J402] Front wing, paint: $298.50
+
+Total: $953.50

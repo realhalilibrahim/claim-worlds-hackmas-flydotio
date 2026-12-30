@@ -1,0 +1,6 @@
+Final invoice. Synthetic document.
+
+[D41] Repair two front teeth: $1,115.50
+[D41] Dental X-ray: $60.00
+
+Total: $1,175.50

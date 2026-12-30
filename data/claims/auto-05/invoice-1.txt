@@ -1,0 +1,8 @@
+Final invoice. Synthetic document.
+
+[J518] Suspension arm, right: $486.30
+[J518] Wheel alignment after repair: $120.00
+[J518] Brake pads, worn to the metal, replace set: $164.90
+[J518] Labour, suspension, 4 hours: $380.00
+
+Total: $1,151.20

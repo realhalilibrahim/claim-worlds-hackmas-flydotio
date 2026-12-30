@@ -1,0 +1,6 @@
+Final invoice. Synthetic document.
+
+[P502] Two wall cupboards and extractor hood: $1,985.60
+[P502] Clean and repaint ceiling: $345.00
+
+Total: $2,330.60

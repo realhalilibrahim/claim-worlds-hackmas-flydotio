@@ -1,0 +1,6 @@
+Final invoice. Synthetic document.
+
+[J840] Rear door, repair and paint: $1,096.00
+[J840] Two tyres, below legal tread, replace: $238.00
+
+Total: $1,334.00

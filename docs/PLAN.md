@@ -6,16 +6,16 @@ Work from top to bottom. Tick a task only when "Done when" is true.
 
 ## Wednesday 30 December, evening: remove the unknowns
 
-- [ ] **1. Skeleton.** Commands from `AGENTS.md`, tests running. *Done when* `npm test` passes on a clean clone.
+- [x] **1. Skeleton.** Commands from `AGENTS.md`, tests running. *Done when* `npm test` passes on a clean clone.
 - [ ] **2. Sprite spike.** Answer all five questions in `docs/ARCHITECTURE.md` on real Sprites. *Done when* the answers are written there and one fork with a closed network has called a cheap model through the gateway and stayed awake for 5 minutes.
-- [ ] **3. Rules and key.** Payout rules in code with tests. *Done when* tests cover every difficulty in `docs/DATA.md`.
+- [x] **3. Rules and key.** Payout rules in code with tests. *Done when* tests cover every difficulty in `docs/DATA.md`.
 
 ## Thursday 31 December: a real run
 
-- [ ] **4. Claims.** 24 folders, split fixed, one containing the injected instruction. *Done when* the key recomputes and a person has read them all.
-- [ ] **5. Worker and mock model.** *Done when* a full mock run finishes locally with no network.
-- [ ] **6. Budget guard.** *Done when* a test proves five worlds together cannot pass the limit.
-- [ ] **7. Scoring and decision.** *Done when* tests cover switch, keep, not enough evidence, failed claims and incomplete runs.
+- [ ] **4. Claims.** 24 folders, split fixed, one containing the injected instruction. *Done when* the key recomputes and a person has read them all. *Written; still needs a person to read all 24.*
+- [x] **5. Worker and mock model.** *Done when* a full mock run finishes locally with no network.
+- [x] **6. Budget guard.** *Done when* a test proves five worlds together cannot pass the limit.
+- [x] **7. Scoring and decision.** *Done when* tests cover switch, keep, not enough evidence, failed claims and incomplete runs.
 - [ ] **8. Five worlds on Sprites.** *Done when* 2 claims run in all five worlds with the cheapest model, and all worlds are deleted afterwards.
 - [ ] **9. Page.** Three states, live and replay. *Done when* it works at phone and desktop width from a stored mock run.
 

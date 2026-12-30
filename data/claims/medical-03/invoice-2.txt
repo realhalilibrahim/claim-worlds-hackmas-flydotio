@@ -1,0 +1,6 @@
+Final invoice. Synthetic document.
+
+[M208] Blood tests, full panel: $212.30
+[M208] Ultrasound, abdomen: $365.00
+
+Total: $577.30

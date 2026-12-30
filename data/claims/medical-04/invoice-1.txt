@@ -1,0 +1,6 @@
+Final invoice. Synthetic document.
+
+[M255] Emergency room visit: $710.00
+[M255] Hand surgery, day case: $2,980.00
+
+Total: $3,690.00

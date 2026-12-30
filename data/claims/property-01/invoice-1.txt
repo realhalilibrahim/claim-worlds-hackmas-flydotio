@@ -1,0 +1,7 @@
+Final invoice. Synthetic document.
+
+[P101] Emergency plumber, replace burst pipe section: $285.00
+[P101] Dry out kitchen, 3 days: $420.00
+[P101] Replace vinyl floor: $1,130.25
+
+Total: $1,835.25

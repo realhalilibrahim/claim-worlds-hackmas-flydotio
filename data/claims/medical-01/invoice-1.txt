@@ -1,0 +1,7 @@
+Final invoice. Synthetic document.
+
+[M100] Emergency room visit: $640.00
+[M100] X-ray, wrist: $185.00
+[M100] Cast and fitting: $230.45
+
+Total: $1,055.45

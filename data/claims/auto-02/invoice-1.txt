@@ -1,0 +1,6 @@
+Final invoice. Synthetic document.
+
+[J204] Driver's door, repair and paint: $1,185.00
+[J204] Door mirror, supply and fit: $264.75
+
+Total: $1,449.75

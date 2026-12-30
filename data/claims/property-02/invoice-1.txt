@@ -1,0 +1,8 @@
+Final invoice. Synthetic document.
+
+[P166] Back door and lock, replace: $780.00
+[P167] Laptop, same model: $1,149.00
+[P168] Gold bracelet, replacement value: $1,260.00
+[P169] Wristwatch, replacement value: $940.00
+
+Total: $4,129.00

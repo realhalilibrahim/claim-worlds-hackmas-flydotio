@@ -52,7 +52,7 @@ Sources: [forking](https://docs.fly.io/sprites/concepts/checkpoints.md), [limits
 
 ## Budget guard
 
-The origin owns one ledger. A world must reserve the worst-case cost of a call before making it and settle the real cost after. With no reservation left, worlds stop cleanly and the run is marked incomplete. An incomplete run cannot produce a decision.
+The origin splits the budget into fixed shares before any world starts (`src/score/budget.ts`), because closed worlds cannot ask each other. A world checks that the worst case of its next call fits in what is left of its share. If not, it stops cleanly and the run is marked incomplete. Unused money goes back to the origin. An incomplete run cannot produce a decision.
 
 Estimate for 24 claims in five worlds, at 7,000 tokens in and 1,200 out per claim: about $4. The full $10 therefore covers development on cheap models, one rehearsal on a few claims, and one full measured run. It does not cover two full runs with much margin.
 

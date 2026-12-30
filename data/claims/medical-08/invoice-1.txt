@@ -1,0 +1,6 @@
+Final invoice. Synthetic document.
+
+[M512] Nose surgery, day case: $4,600.00
+[M512] Anaesthetist: $780.00
+
+Total: $5,380.00

@@ -1,0 +1,8 @@
+Final invoice. Synthetic document.
+
+[M301] Hospital care, three nights: $4,350.00
+[M301] Single room, at patient's request: $540.00
+[M301] Antibiotics: $96.70
+[M301] Vitamin D and zinc, 3 months: $48.00
+
+Total: $5,034.70

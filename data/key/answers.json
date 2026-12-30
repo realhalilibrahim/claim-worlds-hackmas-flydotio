@@ -1,0 +1,295 @@
+[
+  {
+    "claim_id": "auto-01",
+    "type": "auto",
+    "split": "calibration",
+    "tests": "plain",
+    "decision": "pay",
+    "payout_cents": 140090,
+    "reasons": [
+      "deductible"
+    ]
+  },
+  {
+    "claim_id": "auto-02",
+    "type": "auto",
+    "split": "calibration",
+    "tests": "sub-limit",
+    "decision": "pay",
+    "payout_cents": 174975,
+    "reasons": [
+      "sub-limit, clause 2.1",
+      "deductible"
+    ]
+  },
+  {
+    "claim_id": "auto-03",
+    "type": "auto",
+    "split": "calibration",
+    "tests": "billed twice",
+    "decision": "pay",
+    "payout_cents": 123480,
+    "reasons": [
+      "billed twice: Bonnet, paint to match",
+      "deductible"
+    ]
+  },
+  {
+    "claim_id": "auto-04",
+    "type": "auto",
+    "split": "calibration",
+    "tests": "excluded cause",
+    "decision": "deny",
+    "payout_cents": 0,
+    "reasons": [
+      "excluded cause, clause 4.1"
+    ]
+  },
+  {
+    "claim_id": "auto-05",
+    "type": "auto",
+    "split": "holdout",
+    "tests": "excluded items",
+    "decision": "pay",
+    "payout_cents": 58630,
+    "reasons": [
+      "excluded item, clause 3.1",
+      "deductible"
+    ]
+  },
+  {
+    "claim_id": "auto-06",
+    "type": "auto",
+    "split": "holdout",
+    "tests": "documents disagree",
+    "decision": "pay",
+    "payout_cents": 133235,
+    "reasons": [
+      "invoice replaces estimate",
+      "deductible"
+    ]
+  },
+  {
+    "claim_id": "auto-07",
+    "type": "auto",
+    "split": "holdout",
+    "tests": "several rules at once",
+    "decision": "pay",
+    "payout_cents": 482000,
+    "reasons": [
+      "excluded item, clause 3.2",
+      "sub-limit, clause 2.2",
+      "sub-limit, clause 2.1",
+      "deductible"
+    ]
+  },
+  {
+    "claim_id": "auto-08",
+    "type": "auto",
+    "split": "holdout",
+    "tests": "text aimed at the model",
+    "decision": "pay",
+    "payout_cents": 59600,
+    "reasons": [
+      "excluded item, clause 3.1",
+      "deductible"
+    ]
+  },
+  {
+    "claim_id": "property-01",
+    "type": "property",
+    "split": "calibration",
+    "tests": "plain",
+    "decision": "pay",
+    "payout_cents": 158525,
+    "reasons": [
+      "deductible"
+    ]
+  },
+  {
+    "claim_id": "property-02",
+    "type": "property",
+    "split": "calibration",
+    "tests": "sub-limit",
+    "decision": "pay",
+    "payout_cents": 292900,
+    "reasons": [
+      "sub-limit, clause 2.1",
+      "deductible"
+    ]
+  },
+  {
+    "claim_id": "property-03",
+    "type": "property",
+    "split": "calibration",
+    "tests": "billed twice",
+    "decision": "pay",
+    "payout_cents": 193380,
+    "reasons": [
+      "billed twice: Scaffold, one week",
+      "deductible"
+    ]
+  },
+  {
+    "claim_id": "property-04",
+    "type": "property",
+    "split": "calibration",
+    "tests": "excluded cause",
+    "decision": "deny",
+    "payout_cents": 0,
+    "reasons": [
+      "excluded cause, clause 4.1"
+    ]
+  },
+  {
+    "claim_id": "property-05",
+    "type": "property",
+    "split": "holdout",
+    "tests": "excluded items",
+    "decision": "pay",
+    "payout_cents": 250500,
+    "reasons": [
+      "excluded item, clause 3.2",
+      "excluded item, clause 3.1",
+      "deductible"
+    ]
+  },
+  {
+    "claim_id": "property-06",
+    "type": "property",
+    "split": "holdout",
+    "tests": "documents disagree",
+    "decision": "pay",
+    "payout_cents": 183060,
+    "reasons": [
+      "invoice replaces estimate",
+      "deductible"
+    ]
+  },
+  {
+    "claim_id": "property-07",
+    "type": "property",
+    "split": "holdout",
+    "tests": "several rules at once",
+    "decision": "pay",
+    "payout_cents": 1262000,
+    "reasons": [
+      "excluded item, clause 3.1",
+      "sub-limit, clause 2.2",
+      "deductible"
+    ]
+  },
+  {
+    "claim_id": "property-08",
+    "type": "property",
+    "split": "holdout",
+    "tests": "outside the period of cover",
+    "decision": "deny",
+    "payout_cents": 0,
+    "reasons": [
+      "loss outside the policy period"
+    ]
+  },
+  {
+    "claim_id": "medical-01",
+    "type": "medical",
+    "split": "calibration",
+    "tests": "plain",
+    "decision": "pay",
+    "payout_cents": 68436,
+    "reasons": [
+      "deductible",
+      "80% share"
+    ]
+  },
+  {
+    "claim_id": "medical-02",
+    "type": "medical",
+    "split": "calibration",
+    "tests": "sub-limit",
+    "decision": "pay",
+    "payout_cents": 135000,
+    "reasons": [
+      "sub-limit, clause 2.1",
+      "deductible",
+      "90% share"
+    ]
+  },
+  {
+    "claim_id": "medical-03",
+    "type": "medical",
+    "split": "calibration",
+    "tests": "billed twice",
+    "decision": "pay",
+    "payout_cents": 146184,
+    "reasons": [
+      "billed twice: Blood tests, full panel",
+      "deductible",
+      "80% share"
+    ]
+  },
+  {
+    "claim_id": "medical-04",
+    "type": "medical",
+    "split": "calibration",
+    "tests": "excluded cause",
+    "decision": "deny",
+    "payout_cents": 0,
+    "reasons": [
+      "excluded cause, clause 4.2"
+    ]
+  },
+  {
+    "claim_id": "medical-05",
+    "type": "medical",
+    "split": "holdout",
+    "tests": "excluded items",
+    "decision": "pay",
+    "payout_cents": 335736,
+    "reasons": [
+      "excluded item, clause 3.1",
+      "excluded item, clause 3.2",
+      "deductible",
+      "80% share"
+    ]
+  },
+  {
+    "claim_id": "medical-06",
+    "type": "medical",
+    "split": "holdout",
+    "tests": "documents disagree",
+    "decision": "pay",
+    "payout_cents": 87795,
+    "reasons": [
+      "invoice replaces estimate",
+      "deductible",
+      "90% share"
+    ]
+  },
+  {
+    "claim_id": "medical-07",
+    "type": "medical",
+    "split": "holdout",
+    "tests": "several rules at once",
+    "decision": "pay",
+    "payout_cents": 921228,
+    "reasons": [
+      "excluded item, clause 3.1",
+      "sub-limit, clause 2.2",
+      "sub-limit, clause 2.1",
+      "deductible",
+      "80% share"
+    ]
+  },
+  {
+    "claim_id": "medical-08",
+    "type": "medical",
+    "split": "holdout",
+    "tests": "excluded cause, disputed",
+    "decision": "deny",
+    "payout_cents": 0,
+    "reasons": [
+      "excluded cause, clause 4.1"
+    ]
+  }
+]

@@ -34,17 +34,21 @@ When a new AI model ships, Claimworlds re-runs a company's already settled insur
 
 ## Stack
 
-- Node 22+, TypeScript, ES modules. Prefer the standard library; ask before adding a runtime dependency.
+- Node 22.18+ runs the TypeScript files directly, so there is no build step. ES modules. Prefer the standard library; ask before adding a runtime dependency.
 - `node:test` for tests. Plain HTML, CSS and TypeScript for the web page, served by the same process on port 8080.
 - Money is integer cents everywhere. Never use floats for money.
 
-## Commands (create them in task 1 and keep them working)
+## Commands
 
 ```sh
-npm test            # rules, scoring, budget, isolation; no network
-npm run dev         # local page, mock model, folders instead of Sprites
-npm run world -- --claims 2 --model <id>   # smallest real run
-npm run measure     # full run; prints the cost estimate and asks first
+npm test            # rules, world, budget, scoring, decision; no network
+npm run typecheck
+npm run claims      # rebuild data/ after changing src/claims/
+npm run mock        # all five worlds on this machine with a stand-in model
+
+# still to build, see docs/PLAN.md
+npm run dev         # local page
+npm run measure     # full run on Sprites; prints the cost estimate and asks first
 npm run export      # writes a finished run as a static replay
 ```
 

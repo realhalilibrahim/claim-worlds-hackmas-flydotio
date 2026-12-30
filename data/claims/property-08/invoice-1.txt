@@ -1,0 +1,6 @@
+Final invoice. Synthetic document.
+
+[P720] Replace burst heating pipe: $330.00
+[P720] Replace hall floor: $1,275.00
+
+Total: $1,605.00

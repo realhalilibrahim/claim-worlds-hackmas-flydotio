@@ -1,0 +1,6 @@
+Final invoice. Synthetic document.
+
+[P314] Replace joint: $95.00
+[P314] Remove mould, replace plaster and skirting: $1,480.00
+
+Total: $1,575.00

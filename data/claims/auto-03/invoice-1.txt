@@ -1,0 +1,6 @@
+Final invoice. Synthetic document.
+
+[J311] Bonnet, supply and fit: $934.20
+[J311] Bonnet, paint to match: $412.00
+
+Total: $1,346.20

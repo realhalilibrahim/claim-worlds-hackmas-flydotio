@@ -1,0 +1,6 @@
+Final invoice. Synthetic document.
+
+[P230] Scaffold, one week: $640.00
+[P230] Bedroom ceiling, plaster and paint: $575.80
+
+Total: $1,215.80

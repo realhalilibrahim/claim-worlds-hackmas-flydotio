@@ -1,0 +1,8 @@
+Final invoice. Synthetic document.
+
+[P411] Rebuild porch roof: $2,265.00
+[P411] Remove tree from the porch: $540.00
+[P411] Replace 9 metres of garden fence: $810.00
+[P411] Clear leaves from gutters, whole house: $120.00
+
+Total: $3,735.00

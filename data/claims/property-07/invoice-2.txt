@@ -1,0 +1,6 @@
+Final invoice. Synthetic document.
+
+[S20] Hotel, 19 nights: $2,470.00
+[S21] Silver ring, melted, replacement value: $310.00
+
+Total: $2,780.00

@@ -1,0 +1,6 @@
+Final invoice. Synthetic document.
+
+[M208] Hospital stay, one night, shared room: $1,450.00
+[M208] Blood tests, full panel: $212.30
+
+Total: $1,662.30

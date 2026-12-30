@@ -1,0 +1,5 @@
+Final invoice. Synthetic document.
+
+[H77] Compact car hire, 14 days: $868.00
+
+Total: $868.00

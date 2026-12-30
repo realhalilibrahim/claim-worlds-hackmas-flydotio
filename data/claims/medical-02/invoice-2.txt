@@ -1,0 +1,5 @@
+Final invoice. Synthetic document.
+
+[T18] Physiotherapy, 8 sessions: $720.00
+
+Total: $720.00

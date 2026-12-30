@@ -1,0 +1,6 @@
+Final invoice. Synthetic document.
+
+[J311] Bonnet, paint to match: $412.00
+[J311] Headlamp unit, left: $388.60
+
+Total: $800.60

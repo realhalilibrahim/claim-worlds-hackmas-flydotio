@@ -1,0 +1,7 @@
+Final invoice. Synthetic document.
+
+[M420] Leg surgery and four nights in hospital: $9,840.00
+[M420] Television and guest meals: $86.00
+[D77] Dental implant after accident: $1,890.00
+
+Total: $11,816.00

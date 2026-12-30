@@ -1,0 +1,5 @@
+Final invoice. Synthetic document.
+
+[H91] Car hire, 11 days: $715.00
+
+Total: $715.00

@@ -1,0 +1,7 @@
+Final invoice. Synthetic document.
+
+[P618] Rewire and rebuild living room wall: $7,420.00
+[P618] Living room furniture, replace: $3,890.00
+[P618] Yearly boiler service, done during the visit: $145.00
+
+Total: $11,455.00

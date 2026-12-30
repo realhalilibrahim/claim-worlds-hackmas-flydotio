@@ -1,0 +1,8 @@
+Final invoice. Synthetic document.
+
+[J733] Front and rear door, supply and fit: $3,180.00
+[J733] Door glass, front: $1,040.00
+[J733] Premium door speakers, pair: $420.00
+[J733] Paint, two doors: $890.00
+
+Total: $5,530.00
