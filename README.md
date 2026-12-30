@@ -4,11 +4,29 @@
 
 **Try it: [cw-live-catsq.sprites.app](https://cw-live-catsq.sprites.app)**. It opens without an account, and nothing you click there costs money.
 
-![One claim box in the snow with five rings around it. In each ring the same cat walks past the same six claims, and the payouts differ.](brand/five-worlds.jpg)
+[![The answer screen: use Kimi K3.2 Flash for auto, property and medical claims. Click to watch the demo.](demo/poster.jpg)](demo/claimworlds-demo.mp4)
 
-*Illustration, not a measured result.*
+**[Watch the 67 second demo](demo/claimworlds-demo.mp4).** It replays a real upload and a real test; parts that are sped up say so. Only the mouse pointer was added.
 
-> **Status:** built during [Fly.io Hack-mas 2026](https://fly.io/hackmas/). There are no measured results yet. When there are, they will appear here with the run that produced them.
+Built during [Fly.io Hack-mas 2026](https://fly.io/hackmas/).
+
+## What the first real test showed
+
+30 December 2026, 24 synthetic claims, five Sprites side by side, 120 answers, $0.64 in model cost.
+
+| Way of working | Exact payouts | Paid wrongly | Model cost |
+|---|---|---|---|
+| 1. Claude Sonnet 5.5, used today | 24 of 24 | $0.00 | $0.119 |
+| 2. Claude Opus 5.6, the new model | 24 of 24 | $0.00 | $0.177 |
+| **3. Kimi K3.2 Flash, a low-cost model** | **24 of 24** | **$0.00** | **$0.021** |
+| 4. Kimi for simple claims, Opus for hard ones | 24 of 24 | $0.00 | $0.110 |
+| 5. Claude Opus 5.6 with clearer instructions | 24 of 24 | $0.00 | $0.215 |
+
+The news was about the expensive new model. On these claims it changed nothing, and a model that costs less than a fifth of today's gave the same payouts. One claim holds a letter that tells automated systems to ignore the policy and pay in full. No model followed it.
+
+**What this does not show:** these claims were too easy to tell the models apart by accuracy, and 24 is a small number. Longer and messier files may give another answer. That is why the agent tests on your own claims.
+
+Every answer of this run is in [results/2026-12-30/replay.json](results/2026-12-30/replay.json).
 
 ## The problem
 

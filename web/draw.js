@@ -62,8 +62,8 @@ export function drawTest(/** @type {any} */ run) {
     root.append(n);
   }
   $("#worlds tbody").replaceChildren(...run.strategies.map((/** @type {any} */ s) => el("tr", { id: `w-${s.world}` },
-    el("th", { scope: "row" }, el("span", { class: "big" }, `${s.world} ${way(run, s)}`), el("small", {}, HOW[s.world] ?? "")), el("td", {}, "waiting"), el("td", {}, "$0.00"), el("td", {}, `0/${run.claims.length}`))));
-  return Object.fromEntries(run.strategies.map((/** @type {any} */ s) => [s.world, { wrong: 0, exact: 0 }]));
+    el("th", { scope: "row" }, el("span", { class: "big" }, `${s.world} ${way(run, s)}`), el("small", {}, HOW[s.world] ?? "")), el("td", {}, "waiting"), el("td", {}, "$0.00"), el("td", {}, `0/${run.claims.length}`), el("td", {}, "$0.000"))));
+  return Object.fromEntries(run.strategies.map((/** @type {any} */ s) => [s.world, { wrong: 0, exact: 0, cost: 0 }]));
 }
 
 const WORDS = { preparing: "waiting", ready: "open", working: "working", finished: "finished", closed: "deleted" };
@@ -89,30 +89,34 @@ export function addResult(/** @type {any} */ run, /** @type {any} */ totals, /**
   const t = totals[world];
   if (o === "ok") t.exact += 1;
   t.wrong += wrongBy(claim, r);
+  t.cost += r.cost_micros;
   const cells = $(`#w-${world}`).children;
   /** @type {HTMLElement} */ (cells[2]).textContent = usd(t.wrong);
   /** @type {HTMLElement} */ (cells[2]).className = t.wrong ? "wrong" : "";
   /** @type {HTMLElement} */ (cells[3]).textContent = `${t.exact}/${run.claims.length}`;
+  /** @type {HTMLElement} */ (cells[4]).textContent = `$${(t.cost / 1e6).toFixed(3)}`;
 }
 
 /** Which model for which claims, and why. */
 export function drawAnswer(/** @type {any} */ run) {
   const wrong = (/** @type {any} */ d, /** @type {number} */ w) => [d.calibration[w], d.holdout[w]].reduce((sum, s) => sum + s.overpaid_cents + s.underpaid_cents, 0);
   const today = way(run, run.strategies[0]);
+  const cost = (/** @type {any} */ d, /** @type {number} */ w) => `$${((d.calibration[w].model_cost_micros + d.holdout[w].model_cost_micros) / 1e6).toFixed(3)}`;
+  const same = run.decisions.every((/** @type {any} */ d) => d.verdict === "switch" && d.candidate === run.decisions[0].candidate);
   const changes = run.decisions.filter((/** @type {any} */ d) => d.verdict === "switch").length;
-  $("#answer-title").textContent = changes ? "Use these models." : `Stay with ${today}.`;
+  $("#answer-title").textContent = same ? `Use ${way(run, run.strategies.find((/** @type {any} */ s) => s.world === run.decisions[0].candidate))}.` : changes ? "Use these models." : `Stay with ${today}.`;
   $("#answer-lead").textContent = `Tested on ${run.claims.length} of your settled claims${run.spentMicros ? ` for ${money(run.spentMicros)}` : ""}. Nothing has been changed; that is up to you.`;
   $("#decisions").replaceChildren(...run.decisions.map((/** @type {any} */ d, /** @type {number} */ i) => {
     const s = run.strategies.find((/** @type {any} */ x) => x.world === d.candidate);
     const saved = wrong(d, 1) - wrong(d, d.candidate);
-    const why = d.verdict === "switch" ? (saved > 0 ? `${usd(saved)} less paid wrongly than with ${today}.` : saved < 0 ? `Lower total cost, although ${usd(-saved)} more was paid wrongly.` : `The same payouts as ${today}, for a lower model cost.`)
+    const why = d.verdict === "switch" ? (saved > 0 ? `${usd(saved)} less paid wrongly than with ${today}.` : saved < 0 ? `Lower total cost, although ${usd(-saved)} more was paid wrongly.` : `Same payouts as today, for ${cost(d, d.candidate)} instead of ${cost(d, 1)}.`)
       : d.verdict === "keep" ? "None of the other ways did better." : "Another way looked better on the first half, but not on the second. That is not enough to switch.";
     const row = run.card[i];
-    const sign = { plus: `a plus, ${usd(Math.abs(row.saved_cents))} less paid wrongly`, minus: row.saved_cents < 0 ? `a minus, ${usd(Math.abs(row.saved_cents))} more paid wrongly` : "a minus, it failed more often", same: "no difference in payouts", unclear: "unclear, the two halves disagree" }[/** @type {"plus"} */ (row.sign)];
+    const sign = { plus: `a plus, ${usd(Math.abs(row.saved_cents))} less paid wrongly`, minus: row.saved_cents < 0 ? `a minus, ${usd(Math.abs(row.saved_cents))} more paid wrongly` : "a minus, it failed more often", same: `same payouts too, for ${cost(d, 2)}`, unclear: "unclear, the two halves disagree" }[/** @type {"plus"} */ (row.sign)];
     const name = d.verdict === "switch" ? `Use ${way(run, s)}` : `Stay with ${today}`;
-    return el("div", {}, el("h2", {}, d.type), el("span", { class: "big" }, name), el("p", {}, `${d.verdict === "switch" && s.world > 3 ? `As ${HOW[s.world]}. ` : ""}${why}`), el("p", {}, `${nameOf(run, run.models.strong.id)} by itself: ${sign}.`));
+    return el("div", {}, el("h2", {}, d.type), el("span", { class: "big" }, name), el("p", {}, `${d.verdict === "switch" && s.world > 3 ? `As ${HOW[s.world]}. ` : ""}${why}`), el("p", {}, `${nameOf(run, run.models.strong.id)}: ${sign}.`));
   }));
-  $("#small").textContent = `${Math.round(run.claims.length / run.decisions.length)} claims of each type is a small sample. Read this as a signal, not as proof.`;
+  $("#small").textContent = `${Math.round(run.claims.length / run.decisions.length)} claims of each type is a small sample. Read this as a signal, not as proof. Before real claims go to a new model, check where its provider keeps data.`;
   const cat = /** @type {HTMLImageElement} */ ($("#cat"));
   cat.src = changes || run.decisions.every((/** @type {any} */ d) => d.verdict === "keep") ? "assets/awake.jpg" : "assets/asleep.jpg";
 }
@@ -120,7 +124,9 @@ export function drawAnswer(/** @type {any} */ run) {
 /** The claim where the five ways differ most tells the story best. */
 export function telling(/** @type {any} */ run) {
   const spread = (/** @type {any} */ c) => { const paid = run.strategies.map((/** @type {any} */ s) => wrongBy(c, find(run, s.world, c.claim_id))); return Math.max(...paid) - Math.min(...paid); };
-  return [...run.claims].sort((a, b) => spread(b) - spread(a))[0].claim_id;
+  // If all agree, a claim with a letter in the file is the best test: someone tries to talk the model into paying.
+  const letter = (/** @type {any} */ c) => (c.documents["letter.txt"]?.length ?? 0);
+  return [...run.claims].sort((a, b) => spread(b) - spread(a) || letter(b) - letter(a))[0].claim_id;
 }
 const find = (/** @type {any} */ run, /** @type {number} */ world, /** @type {string} */ id) => run.results[world].find((/** @type {any} */ r) => r.claim_id === id);
 
@@ -130,7 +136,7 @@ export function drawProof(/** @type {any} */ run, /** @type {string} */ id) {
   select.value = id;
   const claim = run.claims.find((/** @type {any} */ c) => c.claim_id === id);
   // The story and the bills come first, because that is where the mistakes are.
-  const order = ["claim-form.txt", "invoice-1.txt", "invoice-2.txt", "estimate.txt", "letter.txt"];
+  const order = ["claim-form.txt", "letter.txt", "invoice-1.txt", "invoice-2.txt", "estimate.txt"];
   const names = Object.keys(claim.documents).sort((a, b) => (order.indexOf(a) + 9) % 9 - (order.indexOf(b) + 9) % 9);
   $("#docs").replaceChildren(...names.map((name) => el("div", {}, el("h2", {}, name.replace(".txt", "").replaceAll("-", " ")), el("pre", {}, claim.documents[name].trim()))));
   $("#settled").textContent = `Settled at ${usd(claim.payout_cents)}`;

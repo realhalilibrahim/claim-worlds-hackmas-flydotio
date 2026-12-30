@@ -39,8 +39,8 @@ th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid var(--li
 th:first-child { text-align: left; padding-left: 0; white-space: normal; }
 thead th { font-size: 1rem; font-weight: 600; }
 tbody .big { font-size: 1.35rem; display: block; } tbody small { font-size: 1rem; }
-#worlds td:nth-child(3) { font-size: 1.3rem; font-weight: 700; } #worlds .wrong { color: var(--wrong); }
-#worlds { table-layout: fixed; } #worlds th:nth-child(1) { width: 50%; } #worlds th:nth-child(2), #worlds th:nth-child(4) { width: 14%; }
+#worlds td:nth-child(3), #worlds td:nth-child(5) { font-size: 1.15rem; font-weight: 700; } #worlds .wrong { color: var(--wrong); }
+#worlds { table-layout: fixed; } #worlds th:nth-child(1) { width: 40%; } #worlds th:nth-child(2) { width: 13%; } #worlds th:nth-child(4) { width: 12%; }
 .private { margin-top: 24px; max-width: 38em; background: var(--paper); padding: 14px 18px; border-radius: 6px; }
 .rings { position: relative; aspect-ratio: 1; width: 100%; max-width: 780px; justify-self: center; }
 .rings svg { position: absolute; inset: 0; width: 100%; height: 100%; }
