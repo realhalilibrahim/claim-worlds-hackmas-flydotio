@@ -6,9 +6,9 @@
  * --mock uses a saved list of real releases and the stand-in model.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { answer, finish, morning, stop, type MorningNote } from "../src/agent/agent.ts";
+import { answer, finish, inWords, morning, stop, type MorningNote } from "../src/agent/agent.ts";
 import { parseCatalog } from "../src/agent/catalog.ts";
 import { estimateMicros } from "../src/agent/estimate.ts";
 import { loadMemory, saveMemory } from "../src/agent/memory.ts";
@@ -17,7 +17,9 @@ import { demoCatalog, LIMIT_MICROS, liveCatalog, WATCH } from "../src/agent/setu
 import { readClaims } from "../src/claims/files.ts";
 import { measure } from "../src/run/measure.ts";
 import { reportCard } from "../src/score/card.ts";
-import { MODELS } from "../src/world/strategies.ts";
+import type { KeyEntry } from "../src/score/score.ts";
+import { MODELS, STRATEGIES, type Models } from "../src/world/strategies.ts";
+import type { Progress } from "../src/run/sprites.ts";
 
 const args = process.argv.slice(2).filter((a) => a !== "--mock");
 const mock = process.argv.includes("--mock");
@@ -26,10 +28,33 @@ mkdirSync(dir, { recursive: true });
 const file = join(dir, "memory.json");
 const noteFile = join(dir, "note.json");
 const statusFile = join(dir, "status.txt");
+const liveFile = join(dir, "live.json");
+const answerFile = join(dir, "answer.json");
+/** When each Sprite did what, so a test can be shown again at its real pace. */
+const recordFile = join(dir, "record.jsonl");
 const today = (): string => new Date().toISOString().slice(0, 10);
 const memory = () => loadMemory(file, process.env.SINCE ?? (mock ? "2026-12-18" : today()));
 const readNote = (): MorningNote | null => (existsSync(noteFile) ? (JSON.parse(readFileSync(noteFile, "utf8")) as MorningNote) : null);
 const say = (text: string): void => { writeFileSync(statusFile, text); console.log(text); };
+
+const key = JSON.parse(readFileSync("data/key/answers.json", "utf8")) as KeyEntry[];
+/** What the rings and the table need to know about a test. */
+const board = (models: Models) => ({ models, strategies: STRATEGIES, claims: key });
+/** The page reads these files while we write them, so each one appears in one step. */
+function putJson(path: string, value: unknown): void { writeFileSync(`${path}.tmp`, JSON.stringify(value)); renameSync(`${path}.tmp`, path); }
+const getJson = (path: string): unknown => (existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null);
+
+function pageState(): unknown {
+  const all = Object.values(memory().models);
+  const note = readNote();
+  const phase = all.some((e) => e.status === "approved") ? "testing" : note?.question ? "question" : existsSync(answerFile) ? "done" : "quiet";
+  const live = getJson(liveFile) as (Progress & object) | null;
+  return {
+    ...board(MODELS), mock, note, phase, live, answer: getJson(answerFile),
+    status: existsSync(statusFile) ? readFileSync(statusFile, "utf8") : "",
+    tested: all.filter((e) => e.status === "tested").map((e) => ({ name: e.model.name, on: e.on, lines: (e.card ?? []).map((row) => `${row.type}: ${inWords(row)}`) })),
+  };
+}
 
 /** A Sprite falls asleep when nobody is looking, which would break off a test. Elsewhere there is nothing to do. */
 function stayAwake(on: boolean): void {
@@ -55,11 +80,16 @@ async function reply(modelId: string, yes: boolean): Promise<void> {
   const note = readNote();
   if (note) writeFileSync(noteFile, JSON.stringify({ ...note, question: null }, null, 2));
   if (!yes) { say("Fine. I will not ask about it again."); return; }
+  for (const old of [liveFile, answerFile, recordFile]) rmSync(old, { force: true });
   say("Testing now. This can take a few minutes.");
   stayAwake(true);
   try {
     const models = { ...MODELS, strong: answered.models[modelId]!.model };
-    const { decisions, spentMicros } = await measure({ mock, models, limitMicros: LIMIT_MICROS, note: note ?? undefined, log: console.log });
+    const { replay, decisions, spentMicros } = await measure({ mock, models, limitMicros: LIMIT_MICROS, note: note ?? undefined, log: console.log, onProgress: (progress) => {
+      putJson(liveFile, { ...board(models), ...progress });
+      appendFileSync(recordFile, JSON.stringify({ at: Date.now(), sprites: progress.sprites, done: Object.fromEntries(Object.entries(progress.results).map(([w, r]) => [w, r.length])) }) + "\n");
+    } });
+    putJson(answerFile, { ...board(models), decisions, card: replay.card });
     const done = finish(memory(), modelId, reportCard(decisions), spentMicros, today());
     saveMemory(file, done.memory);
     say(mock ? `MOCK: ${done.text}` : done.text);
@@ -79,6 +109,6 @@ else if ((command === "approve" || command === "decline") && modelId) await repl
 else if (command === "serve") {
   const port = Number(process.env.OWNER_PORT ?? 8081);
   // `answer` checks first, so a double click is refused here and not halfway through a test.
-  ownerServer({ note: readNote, tested: () => Object.values(memory().models).filter((e) => e.status === "tested"), status: () => (existsSync(statusFile) ? readFileSync(statusFile, "utf8") : ""), answer: (id, yes) => { answer(memory(), id, yes, today()); void reply(id, yes); } })
+  ownerServer({ state: pageState, answer: (id, yes) => { answer(memory(), id, yes, today()); void reply(id, yes); } })
     .listen(port, () => console.log(`Owner page on http://localhost:${port}. Keep its URL private.`));
 } else { console.error("Use: check, serve, approve <model id>, decline <model id>"); process.exitCode = 1; }

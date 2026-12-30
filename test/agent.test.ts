@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { answer, finish, morning, stop, type MorningNote } from "../src/agent/agent.ts";
+import { answer, finish, morning, stop } from "../src/agent/agent.ts";
 import { parseCatalog, type ModelNews } from "../src/agent/catalog.ts";
 import { estimateMicros } from "../src/agent/estimate.ts";
 import { emptyMemory, loadMemory, saveMemory, type Memory } from "../src/agent/memory.ts";
@@ -117,15 +117,16 @@ test("memory survives a restart, and a damaged file is not replaced", (t) => {
   assert.equal(readFileSync(file, "utf8"), "{");
 });
 
-test("only the owner's own page can say yes, and names are shown as text", async (t) => {
+test("only the owner's own page can say yes, and it serves nothing else", async (t) => {
   const answers: [string, boolean][] = [];
-  const note: MorningNote = { on: "", news: 1, skipped: [{ name: "<script>x</script>", reason: "r" }], question: { modelId: OPUS, name: "Opus", estimateMicros: 1, limitMicros: 2 }, text: "Good morning." };
-  const server = ownerServer({ note: () => note, status: () => "", tested: () => [], answer: (id, yes) => { if (answers.length) throw new Error("again"); answers.push([id, yes]); } }).listen(0);
+  const server = ownerServer({ state: () => ({ note: "<script>" }), answer: (id, yes) => { if (answers.length) throw new Error("again"); answers.push([id, yes]); } }).listen(0);
   await new Promise((r) => server.once("listening", r));
   t.after(() => server.close());
   const url = `http://localhost:${(server.address() as AddressInfo).port}`;
   const html = await (await fetch(url)).text();
-  assert.ok(html.includes("Yes, start the test") && !html.includes("<script>"));
+  assert.ok(html.includes("Yes, start the test"));
+  assert.match((await fetch(`${url}/state.json`)).headers.get("content-type") ?? "", /^application\/json/);
+  for (const path of ["/app.js", "/replay.json", "/data/key/answers.json", "/assets/../../package.json"]) assert.equal((await fetch(url + path)).status, 404, path);
   const post = (site: string, body: string) => fetch(`${url}/answer`, { method: "POST", redirect: "manual", headers: { "Content-Type": "application/x-www-form-urlencoded", "Sec-Fetch-Site": site }, body });
   const yes = new URLSearchParams({ model: OPUS, answer: "yes" }).toString();
   assert.equal((await post("cross-site", yes)).status, 403);

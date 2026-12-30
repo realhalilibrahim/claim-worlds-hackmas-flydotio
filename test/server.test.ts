@@ -27,7 +27,7 @@ test("the server shows the page and the replay, and nothing else", async (t) => 
     const socket = connect(port, "localhost", () => socket.write(`GET ${path} HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n`));
     socket.on("data", (d) => { text += String(d); }).on("end", () => resolve(text)).on("error", reject);
   });
-  for (const path of ["/../data/key/answers.json", "/%2e%2e/data/key/answers.json", "/..%2fpackage.json", "/%", "/missing.html"])
+  for (const path of ["/../data/key/answers.json", "/%2e%2e/data/key/answers.json", "/..%2fpackage.json", "/%", "/missing.html", "/owner.html", "/owner.js"])
     assert.match(await raw(path), /^HTTP\/1\.1 404/, path);
 });
 

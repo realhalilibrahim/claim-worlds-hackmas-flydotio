@@ -21,6 +21,12 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
 th, td { padding: 11px 10px; text-align: right; border-bottom: 1px solid var(--line); font-weight: 500; }
 th:first-child, td:first-child { text-align: left; padding-left: 0; }
 thead th { font-size: .92rem; font-weight: 600; }
+#question { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 12px; }
+#question button { font-size: 1.15rem; padding: 15px 26px; } #question .main { background: var(--ink); color: var(--paper); }
+#sprites { list-style: none; padding: 0; margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px 22px; font-size: .95rem; }
+#sprites li { border-top: 2px solid var(--line); padding-top: 6px; } #sprites li.working { border-color: var(--ink); } #sprites li.finished, #sprites li.closed { opacity: .65; }
+#sprites b { display: block; }
+#history { background: var(--paper); } #history article { margin-top: 18px; } #history h3 { font-size: 1.25rem; } #history ul { padding-left: 1.2em; margin-top: 6px; }
 #skipped { margin-top: 26px; } #skipped summary { cursor: pointer; font-weight: 600; }
 #skipped ul { list-style: none; padding: 0; margin-top: 10px; max-height: 210px; overflow-y: auto; }
 #skipped li { padding: 6px 0; border-top: 1px solid var(--line); font-size: .96rem; }
