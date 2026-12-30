@@ -66,6 +66,7 @@ function drawWorlds() {
 
 function play() {
   $("#open").hidden = true;
+  $("#skipped").hidden = true;
   $("#title").textContent = "Same claims. Five worlds.";
   $("#lead").textContent = "Every payout is checked against the amount that was already settled.";
   $("#worlds").hidden = false;
@@ -160,8 +161,17 @@ try {
   const response = await fetch("replay.json");
   if (!response.ok) throw new Error();
   run = await response.json();
-  $("#title").textContent = `${modelName(run.models.strong.id)} is out. Should your claims switch?`;
-  $("#lead").textContent = `Claimworlds takes ${run.claims.length} claims that are already settled and runs them again in five parallel worlds, one for each way you could use the new model.`;
+  if (run.note?.question) {
+    $("#title").textContent = "Good morning.";
+    $("#lead").textContent = run.note.text.replace(/^Good morning\. /, "");
+    $("#open").textContent = "Yes, start the test";
+    $("#skipped summary").textContent = `${run.note.skipped.length} left out, so you do not have to read about them`;
+    $("#skipped ul").replaceChildren(...run.note.skipped.map((/** @type {any} */ s) => el("li", {}, el("b", {}, s.name), ` ${s.reason}`)));
+    $("#skipped").hidden = false;
+  } else {
+    $("#title").textContent = `${modelName(run.models.strong.id)} is out. Should your claims switch?`;
+    $("#lead").textContent = `Claimworlds runs ${run.claims.length} settled claims again in five parallel worlds, one for each way you could use the new model.`;
+  }
   $("#notice").hidden = false;
   $("#notice").textContent = run.mock ? "Mock run. These results come from a stand-in model and mean nothing." : `Recorded run, measured on ${run.measuredOn}. Replaying it calls no model.`;
   drawRings();

@@ -1,6 +1,6 @@
 <p align="center"><img src="brand/lockup.svg" alt="Claimworlds" width="380"></p>
 
-**A new AI model ships. Claimworlds re-runs your settled claims in parallel worlds and tells you which ones should switch.**
+**Your personal agent for AI news. It reads every model release, asks before it tests one on your settled claims, and tells you which claims should switch.**
 
 ![One claim box in the snow with five rings around it. In each ring the same cat walks past the same six claims, and the payouts differ.](brand/five-worlds.jpg)
 
@@ -10,17 +10,29 @@
 
 ## The problem
 
-Companies that process insurance claims with AI face the same question every time a model is released: switch or stay? Switching blindly can mean wrong payouts. Waiting can mean missing a real improvement. And the answer can differ by claim type, so one overall accuracy score hides it.
+You own a company that processes insurance claims with AI. New models come out almost every day: OpenRouter alone listed 90 between 1 October and 24 December 2026. Following the news is a job in itself, and each release asks the same question: switch or stay? Switching blindly can mean wrong payouts. Waiting can mean missing a real improvement. And the answer can differ by claim type, so one overall score hides it.
 
 The sources behind this, and their limits, are in [docs/EVIDENCE.md](docs/EVIDENCE.md).
 
 ## What it does
 
-1. Notices a new model.
-2. Takes claims that are already settled, so the right payout is known.
-3. Forks one prepared computer into five worlds. Each world handles every claim with a different strategy.
-4. Compares every payout with the settled amount: overpaid, underpaid, model cost.
-5. Gives one decision per claim type: switch, keep, or not enough evidence.
+1. **Reads the news every morning.** Fixed rules leave out what does not matter, and say why.
+2. **Asks at most one question.** "Claude Opus 5.6 is worth a test. It should cost about $2. Shall I start?" Nothing is spent without a yes.
+3. **Opens five worlds.** One prepared computer is forked five times. Each world handles the same settled claims with a different strategy.
+4. **Counts the money.** Every payout is compared with the settled amount: overpaid, underpaid, model cost.
+5. **Leaves a short answer** for each claim type: switch, keep, or not enough evidence.
+6. **Remembers.** It never asks about the same model twice, and it never changes anything by itself.
+
+## Try it
+
+Node 22.18 or later. No account, no key and no cost, because this uses a stand-in model.
+
+```sh
+npm install
+npm run agent -- check --mock
+npm run agent -- approve anthropic/claude-opus-5.6 --mock
+npm run mock && npm run dev     # the page, on http://localhost:8080
+```
 
 ## Why it needs Sprites
 

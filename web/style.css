@@ -21,6 +21,9 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
 th, td { padding: 11px 10px; text-align: right; border-bottom: 1px solid var(--line); font-weight: 500; }
 th:first-child, td:first-child { text-align: left; padding-left: 0; }
 thead th { font-size: .92rem; font-weight: 600; }
+#skipped { margin-top: 26px; } #skipped summary { cursor: pointer; font-weight: 600; }
+#skipped ul { list-style: none; padding: 0; margin-top: 10px; max-height: 210px; overflow-y: auto; }
+#skipped li { padding: 6px 0; border-top: 1px solid var(--line); font-size: .96rem; }
 #worlds { margin-top: 30px; }
 #worlds tbody th { font-weight: 500; }
 #worlds tbody b { font: 400 1.25rem "Young Serif", serif; display: block; }

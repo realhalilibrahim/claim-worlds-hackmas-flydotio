@@ -16,6 +16,8 @@ Work from top to bottom. Tick a task only when "Done when" is true.
 - [x] **5. Worker and mock model.** *Done when* a full mock run finishes locally with no network.
 - [x] **6. Budget guard.** *Done when* a test proves five worlds together cannot pass the limit.
 - [x] **7. Scoring and decision.** *Done when* tests cover switch, keep, not enough evidence, failed claims and incomplete runs.
+- [x] **8a. The personal agent.** News, rules, one question, memory, owner's page. *Done when* tests cover all of it and the mock round works from a terminal.
+- [ ] **8b. The agent on a Sprite.** Daily automation, live model list, private owner page. *Done when* it left a note by itself and a yes on the private page started a run.
 - [ ] **8. Five worlds on Sprites.** *Done when* 2 claims run in all five worlds with the cheapest model, and all worlds are deleted afterwards.
 - [x] **9. Page.** Three states, from a recorded run. *Done when* it works at phone and desktop width from a stored mock run.
 
@@ -30,10 +32,9 @@ Work from top to bottom. Tick a task only when "Done when" is true.
 
 ## Only if 1 to 12 are finished
 
-- [ ] 16. Daily automation and morning note
 - [ ] 17. Box connector
 - [ ] 18. Pinecone connector
 
 ## Cut order when late
 
-18, 17, 16, live run for judges, then claims from 24 to 12. Never the budget guard, the isolation of the answer key, or honest labels.
+18, 17, live run for judges, then claims from 24 to 12. Never the budget guard, the isolation of the answer key, or honest labels.

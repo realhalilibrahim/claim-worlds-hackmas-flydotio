@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { parseAnswer } from "./answer.ts";
 import { NotBilled, worstCaseMicros, type CallModel } from "./models.ts";
 import { buildPrompt } from "./prompt.ts";
-import { pickModel, type Strategy } from "./strategies.ts";
+import { MODELS, pickModel, type Models, type Strategy } from "./strategies.ts";
 
 export interface Result {
   claim_id: string;
@@ -25,7 +25,7 @@ export interface WorldOutcome { finished: boolean; spentMicros: number }
  * Works through every claim in one world. Each result is written at once, so a world that is
  * stopped can start again and carry on. `allowanceMicros` is this world's fixed share of the budget.
  */
-export async function runWorld(dir: string, strategy: Strategy, callModel: CallModel, allowanceMicros: number): Promise<WorldOutcome> {
+export async function runWorld(dir: string, strategy: Strategy, callModel: CallModel, allowanceMicros: number, models: Models = MODELS): Promise<WorldOutcome> {
   const file = join(dir, "results.jsonl");
   const done = readResults(file);
   // Rewrite what we could read, so new lines never join a line that was cut off.
@@ -39,7 +39,7 @@ export async function runWorld(dir: string, strategy: Strategy, callModel: CallM
     if (finishedIds.has(id)) continue;
     const names = readdirSync(join(dir, "claims", id));
     const files = Object.fromEntries(names.map((n) => [n, readFileSync(join(dir, "claims", id, n), "utf8")]));
-    const model = pickModel(strategy, names);
+    const model = pickModel(strategy, names, models);
     const request = { model, ...buildPrompt(strategy.instructions, files) };
 
     let cost = 0;

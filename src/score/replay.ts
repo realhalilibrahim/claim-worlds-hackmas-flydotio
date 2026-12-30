@@ -1,18 +1,20 @@
+import type { MorningNote } from "../agent/agent.ts";
 import { documents } from "../claims/documents.ts";
 import { CLAIMS } from "../claims/set.ts";
-import { MODELS, STRATEGIES } from "../world/strategies.ts";
+import { MODELS, STRATEGIES, type Models } from "../world/strategies.ts";
 import type { Result } from "../world/worker.ts";
 import { decide } from "./decide.ts";
 import type { KeyEntry } from "./score.ts";
 
-export interface RunInfo { mock: boolean; measuredOn: string | null; key: KeyEntry[]; worlds: Map<number, Result[]> }
+export interface RunInfo { mock: boolean; measuredOn: string | null; key: KeyEntry[]; worlds: Map<number, Result[]>; models?: Models; note?: MorningNote | undefined }
 
 /** Everything the page needs in one file, so a replay calls no model and wakes no Sprite. */
-export function buildReplay({ mock, measuredOn, key, worlds }: RunInfo) {
+export function buildReplay({ mock, measuredOn, key, worlds, models = MODELS, note }: RunInfo) {
   return {
     mock,
     measuredOn,
-    models: MODELS,
+    models,
+    note: note ?? null,
     strategies: STRATEGIES,
     claims: key.map((entry) => {
       const facts = CLAIMS.find((c) => c.id === entry.claim_id);

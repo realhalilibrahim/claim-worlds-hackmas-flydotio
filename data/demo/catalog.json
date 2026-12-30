@@ -1,0 +1,173 @@
+{
+ "source": "models.dev, OpenRouter listings released 18 to 24 December 2026, read 30 December 2026",
+ "data": [
+  {
+   "id": "google/gemini-helium",
+   "name": "Gemini Helium",
+   "created": 1797595200,
+   "pricing": {
+    "prompt": "0.0000015000",
+    "completion": "0.0000075000"
+   },
+   "architecture": {
+    "output_modalities": [
+     "text"
+    ]
+   }
+  },
+  {
+   "id": "meta/muse-glimmer-1.5",
+   "name": "Muse Glimmer 1.5",
+   "created": 1797595200,
+   "pricing": {
+    "prompt": "0.0000003000",
+    "completion": "0.0000012000"
+   },
+   "architecture": {
+    "output_modalities": [
+     "text"
+    ]
+   }
+  },
+  {
+   "id": "meta/muse-glimmer-1.5:tee",
+   "name": "Muse Glimmer 1.5 (TEE)",
+   "created": 1797595200,
+   "pricing": {
+    "prompt": "0.0000003000",
+    "completion": "0.0000012000"
+   },
+   "architecture": {
+    "output_modalities": [
+     "text"
+    ]
+   }
+  },
+  {
+   "id": "~google/gemini-helium-latest",
+   "name": "Gemini Helium Latest",
+   "created": 1797595200,
+   "pricing": {
+    "prompt": "0.0000015000",
+    "completion": "0.0000075000"
+   },
+   "architecture": {
+    "output_modalities": [
+     "text"
+    ]
+   }
+  },
+  {
+   "id": "prime-intellect/intellect-4",
+   "name": "INTELLECT-4",
+   "created": 1797681600,
+   "pricing": {
+    "prompt": "0.0000001000",
+    "completion": "0.0000004000"
+   },
+   "architecture": {
+    "output_modalities": [
+     "text"
+    ]
+   }
+  },
+  {
+   "id": "prime-intellect/intellect-4:free",
+   "name": "INTELLECT-4 (free)",
+   "created": 1797681600,
+   "pricing": {
+    "prompt": "0.0000000000",
+    "completion": "0.0000000000"
+   },
+   "architecture": {
+    "output_modalities": [
+     "text"
+    ]
+   }
+  },
+  {
+   "id": "anthropic/claude-opus-5.6",
+   "name": "Claude Opus 5.6",
+   "created": 1797854400,
+   "pricing": {
+    "prompt": "0.0000040000",
+    "completion": "0.0000200000"
+   },
+   "architecture": {
+    "output_modalities": [
+     "text"
+    ]
+   }
+  },
+  {
+   "id": "anthropic/claude-sonnet-5.6",
+   "name": "Claude Sonnet 5.6",
+   "created": 1797854400,
+   "pricing": {
+    "prompt": "0.0000020000",
+    "completion": "0.0000100000"
+   },
+   "architecture": {
+    "output_modalities": [
+     "text"
+    ]
+   }
+  },
+  {
+   "id": "subquadratic/subq-savant-1.5",
+   "name": "SubQ Savant 1.5",
+   "created": 1797854400,
+   "pricing": {
+    "prompt": "0.0000000500",
+    "completion": "0.0000002500"
+   },
+   "architecture": {
+    "output_modalities": [
+     "text"
+    ]
+   }
+  },
+  {
+   "id": "moonshotai/kimi-k3.2-flash",
+   "name": "Kimi K3.2 Flash",
+   "created": 1797940800,
+   "pricing": {
+    "prompt": "0.0000003000",
+    "completion": "0.0000012000"
+   },
+   "architecture": {
+    "output_modalities": [
+     "text"
+    ]
+   }
+  },
+  {
+   "id": "tencent/hy4.1-flash",
+   "name": "Hy4.1 flash",
+   "created": 1798113600,
+   "pricing": {
+    "prompt": "0.0000000350",
+    "completion": "0.0000001405"
+   },
+   "architecture": {
+    "output_modalities": [
+     "text"
+    ]
+   }
+  },
+  {
+   "id": "tencent/hy4.1-flash:tee",
+   "name": "Hy4.1 flash (TEE)",
+   "created": 1798113600,
+   "pricing": {
+    "prompt": "0.0000006000",
+    "completion": "0.0000024000"
+   },
+   "architecture": {
+    "output_modalities": [
+     "text"
+    ]
+   }
+  }
+ ]
+}

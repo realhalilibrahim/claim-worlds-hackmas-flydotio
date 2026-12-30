@@ -4,6 +4,7 @@ Use only these statements in public text, with their limits. Read 30 December 20
 
 | Statement we can make | Source | Limit |
 |---|---|---|
+| OpenRouter listed 90 new entries between 1 October and 24 December 2026, 20 of them from Anthropic, OpenAI and Google | [models.dev](https://models.dev) | Listings, so variants of one model count separately |
 | Verint had to replace the model behind a system with 5.3 million monthly interactions, and chose two models rather than one. It says this happens roughly every 12 months | [Verint paper](https://arxiv.org/abs/2604.27082) | Customer service, not insurance |
 | A Voiceflow customer's accuracy fell about 10% after a model upgrade, and the change was reverted | [Voiceflow](https://www.voiceflow.com/stories/how-much-do-chatgpt-versions-affect-real-world-performance) | 2023 models |
 | Across six models and 3,780 insurance cases, no model was best for every claim type | [InsClaimBench](https://arxiv.org/abs/2610.09671) | Research benchmark |

@@ -10,6 +10,14 @@
 
 Seven Sprites in total, so this needs the Developer plan. Worlds are deleted as soon as their results are saved.
 
+## The agent
+
+- `src/agent/` holds the news reader, the rules, the memory and the owner's page. No model takes part in deciding what to ask.
+- A Sprite automation runs `node scripts/agent.ts check` every morning. The Sprite sleeps in between. Model list: `CATALOG_URL`, the OpenRouter connector's gateway address.
+- Memory is one JSON file on the origin's durable disk, written to a temporary file first. If it cannot be read the agent stops, because starting over would repeat every question.
+- The owner's page (`scripts/agent.ts serve`, port 8081) is its own Sprite service. Its URL must stay private; Fly.io checks who opens it. It refuses answers sent from another site and a second answer to the same question.
+- The public page is a different service on port 8080 and can only read files.
+
 ## Flow
 
 1. Origin uploads the built worker and `data/claims/` to `cw-base`, closes its network, and takes a checkpoint. A test lists the files on `cw-base` and fails if anything from `data/key/` is there.
@@ -48,13 +56,14 @@ Sources: [forking](https://docs.fly.io/sprites/concepts/checkpoints.md), [limits
 | Does connector access by the prefix `cw-` cover new forks at once? | Use a label on `cw-base`; forks copy labels |
 | Do five forks wake and run at the same time? | Run them in turns and say so on the page |
 | Which path does the OpenRouter connector expect for chat completions? | Read `usage_snippet` from the connector |
+| Can one service be public while another on the same Sprite stays private? | Put the owner's page on its own Sprite |
 | Can a scoped token limited to `cw-` fork, exec and delete? | Widen only the missing permission |
 
 ## Budget guard
 
 The origin splits the budget into fixed shares before any world starts (`src/score/budget.ts`), because closed worlds cannot ask each other. A world checks that the worst case of its next call fits in what is left of its share. If not, it stops cleanly and the run is marked incomplete. Unused money goes back to the origin. An incomplete run cannot produce a decision.
 
-Estimate for 24 claims in five worlds, at 7,000 tokens in and 1,200 out per claim: about $4. The full $10 therefore covers development on cheap models, one rehearsal on a few claims, and one full measured run. It does not cover two full runs with much margin.
+Estimate for 24 claims in five worlds, from the real length of the files and 1,200 tokens out per claim: about $2. Models that think longer cost more. The rehearsal in the plan measures this before the full run.
 
 ## Public page
 

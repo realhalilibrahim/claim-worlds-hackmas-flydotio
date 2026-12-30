@@ -4,9 +4,9 @@ Read this first, whichever agent you are (Claude Code, Codex, or another). `CLAU
 
 ## What we are building
 
-When a new AI model ships, Claimworlds re-runs a company's already settled insurance claims in parallel copies of the same computer, one per strategy, and says which claim types should switch, which should stay, and what that is worth in money.
+Claimworlds is a personal agent for the owner of a company that processes insurance claims with AI. Every morning it reads the news about new models and leaves out the noise. If one matters, it asks. After a yes, it re-runs already settled claims in parallel copies of the same computer, one per strategy, and says which claim types should switch, which should stay, and what that is worth in money.
 
-- **User:** the claims operations lead at a company that processes claims with AI. It is their personal agent.
+- **User:** the company owner. Too much AI news is their problem; peace of mind is what we sell.
 - **Contest:** Fly.io Hack-mas 2026. Submissions close 1 January 2027, 23:59 Pacific (2 January, 10:59 Istanbul).
 - **Hard requirements:** runs on a Fly.io Sprite, uses at least one Sprites connector, all code written 26 December to 1 January.
 
@@ -30,7 +30,8 @@ When a new AI model ships, Claimworlds re-runs a company's already settled insur
 5. **This repository is public. No secrets in git, prompts, logs, screenshots or worlds.** Model access goes through a Sprites connector. The one scoped Sprites token lives only on the origin, outside the project folder. No personal names, email addresses, account or organisation names in files. A committed secret counts as leaked: revoke it, do not only delete it.
 6. **All claims are synthetic and say so.** No real people, insurers, policies or logos.
 7. **Claimworlds never pays, denies or changes a real claim.** It recommends which model to use.
-8. **Do not copy code or design from other Hack-mas entries.**
+8. **Nothing is spent without the owner's yes.** Approval lives only on the private owner page and in the terminal, never on the public page. At most one open question at a time.
+9. **Do not copy code or design from other Hack-mas entries.**
 
 ## Stack
 
@@ -45,6 +46,7 @@ npm test            # rules, world, budget, scoring, decision; no network
 npm run typecheck
 npm run claims      # rebuild data/ after changing src/claims/
 npm run mock        # all five worlds on this machine with a stand-in model
+npm run agent -- check --mock   # the morning round; also approve, decline, serve
 npm run dev         # the page on port 8080, showing runs/latest or the mock run
 
 # still to build, see docs/PLAN.md

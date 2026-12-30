@@ -8,6 +8,7 @@ export const MODELS = {
   cheap: { id: "moonshotai/kimi-k3.2-flash", inMicrosPerToken: 0.3, outMicrosPerToken: 1.2 },
 } satisfies Record<string, ModelPrice>;
 export type ModelRole = keyof typeof MODELS;
+export type Models = Record<ModelRole, ModelPrice>;
 
 export interface Strategy {
   world: 1 | 2 | 3 | 4 | 5;
@@ -25,8 +26,8 @@ export const STRATEGIES: Strategy[] = [
 ];
 
 /** Fixed before any run and based only on what is in the file: more than one bill, or a letter, is complex. */
-export function pickModel(strategy: Strategy, fileNames: string[]): ModelPrice {
-  if (strategy.model !== "by-complexity") return MODELS[strategy.model];
+export function pickModel(strategy: Strategy, fileNames: string[], models: Models = MODELS): ModelPrice {
+  if (strategy.model !== "by-complexity") return models[strategy.model];
   const extra = fileNames.filter((f) => !["policy.txt", "claim-form.txt", "invoice-1.txt"].includes(f));
-  return extra.length > 0 ? MODELS.strong : MODELS.cheap;
+  return extra.length > 0 ? models.strong : models.cheap;
 }
