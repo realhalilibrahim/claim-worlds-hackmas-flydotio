@@ -1,6 +1,10 @@
-# Claimworlds
+<p align="center"><img src="brand/lockup.svg" alt="Claimworlds" width="380"></p>
 
 **A new AI model ships. Claimworlds re-runs your settled claims in parallel worlds and tells you which ones should switch.**
+
+![One claim box in the snow with five rings around it. In each ring the same cat walks past the same six claims, and the payouts differ.](brand/five-worlds.jpg)
+
+*Illustration, not a measured result. [Watch the 26 second intro](brand/intro.mp4).*
 
 > **Status:** being built during [Fly.io Hack-mas 2026](https://fly.io/hackmas/). There are no measured results yet. When there are, they will appear here with the run that produced them.
 

@@ -18,6 +18,7 @@ When a new AI model ships, Claimworlds re-runs a company's already settled insur
 | `docs/PRODUCT.md` | Before touching behaviour or copy |
 | `docs/ARCHITECTURE.md` | Before touching Sprites, models or data flow |
 | `docs/DATA.md` | Before touching claims, rules or scoring |
+| `docs/BRAND.md` | Before touching anything visible |
 | `docs/EVIDENCE.md` | Before writing any factual statement |
 
 ## Rules that are never broken
@@ -52,5 +53,5 @@ npm run export      # writes a finished run as a static replay
 - One task from `docs/PLAN.md` at a time. Tick it only when its "Done when" line is true, and commit then.
 - Small commits, present tense, on `main`. If two agents work at once, each takes a different task and its own branch.
 - If a fact about Fly.io is marked "to verify", test it on a real Sprite before building on it, then write the answer into `docs/ARCHITECTURE.md`.
-- User-facing text is English, plain and short. Visual identity is not chosen yet; build the page with plain styles and one file of colour and type variables.
+- User-facing text is English, plain and short.
 - When time runs short, cut from the bottom of the plan. Never cut rules 1 to 5.
