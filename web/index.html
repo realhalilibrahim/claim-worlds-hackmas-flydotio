@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claimworlds: five worlds, one answer</title>
+<meta name="description" content="When a new AI model ships, Claimworlds re-runs settled insurance claims in five parallel worlds and says which claim types should switch.">
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<p id="notice" hidden></p>
+<header><img src="assets/mark.svg" alt="" width="44" height="44"><span>Claimworlds</span></header>
+<main>
+  <section class="stage">
+    <div class="copy">
+      <h1 id="title">Loading the run</h1>
+      <p id="lead"></p>
+      <button id="open" hidden>Open five worlds</button>
+      <div id="decisions" hidden></div>
+      <table id="worlds" hidden>
+        <caption class="sr">Money paid wrongly in each world so far</caption>
+        <thead><tr><th scope="col">World</th><th scope="col">Overpaid</th><th scope="col">Underpaid</th><th scope="col">Exact</th><th scope="col">Model cost</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="rings">
+      <svg id="rings" viewBox="-500 -500 1000 1000" role="img" aria-label="Five rings, one per world. Each ring carries the same 24 claims."></svg>
+      <img id="cat" src="assets/asleep.jpg" alt="A cat asleep on claim files in an open box" width="640" height="640">
+      <ul class="legend"><li><i class="ok">✓</i>Exact</li><li><i class="bad">+</i>Overpaid</li><li><i class="bad">−</i>Underpaid</li><li><i class="bad">×</i>No valid answer</li></ul>
+    </div>
+  </section>
+  <section id="evidence" hidden>
+    <h2>Every claim, every world</h2>
+    <p>Each row is one claim that was already settled. Pick one to read its file and compare the payouts.</p>
+    <div class="scroll"><table id="grid"><thead></thead><tbody></tbody></table></div>
+  </section>
+  <section id="limits">
+    <h2>What this can and cannot tell you</h2>
+    <p>All 24 claims are synthetic. For each claim type, four claims pick the best world and four others check it. That is a demonstration, not proof, so "not enough evidence" is a normal answer. Claimworlds recommends which model to use. It never pays or denies a claim.</p>
+  </section>
+</main>
+<dialog id="claim" aria-labelledby="claim-title"><form method="dialog"><button aria-label="Close">Close</button></form><div id="claim-body"></div></dialog>
+</body>
+</html>

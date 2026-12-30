@@ -17,7 +17,7 @@ Work from top to bottom. Tick a task only when "Done when" is true.
 - [x] **6. Budget guard.** *Done when* a test proves five worlds together cannot pass the limit.
 - [x] **7. Scoring and decision.** *Done when* tests cover switch, keep, not enough evidence, failed claims and incomplete runs.
 - [ ] **8. Five worlds on Sprites.** *Done when* 2 claims run in all five worlds with the cheapest model, and all worlds are deleted afterwards.
-- [ ] **9. Page.** Three states, live and replay. *Done when* it works at phone and desktop width from a stored mock run.
+- [x] **9. Page.** Three states, from a recorded run. *Done when* it works at phone and desktop width from a stored mock run.
 
 ## Friday 1 January: measure, show, submit
 

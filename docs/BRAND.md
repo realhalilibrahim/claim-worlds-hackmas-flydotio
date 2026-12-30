@@ -31,6 +31,12 @@ What we sell is peace of mind: a new model is out, and you already know whether 
 - Sign and word carry meaning along with colour: plus is overpaid, minus is underpaid, tick is exact.
 - Rings, paw prints and the box belong to the opening and the running state. Evidence tables stay plain.
 
+## Sound
+
+No stock music and no music bed. The sound of the brand is made of its own things: cat steps in snow, a cardboard box, a purr.
+
+The signature is five short notes, one per world, then one lower answer note that purrs: its volume trembles about 25 times a second, like a cat. `brand/sound.mp3`. Voice: English, calm, never excited.
+
 ## Files
 
 - `brand/mark.svg`, `brand/lockup.svg`

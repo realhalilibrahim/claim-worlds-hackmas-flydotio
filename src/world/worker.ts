@@ -15,6 +15,8 @@ export interface Result {
   reasons: string[];
   cost_micros: number;
   attempts: number;
+  /** Time since the world started, so a run can be replayed at its real pace. */
+  finished_ms: number;
 }
 
 export interface WorldOutcome { finished: boolean; spentMicros: number }
@@ -28,6 +30,8 @@ export async function runWorld(dir: string, strategy: Strategy, callModel: CallM
   const done = readResults(file);
   // Rewrite what we could read, so new lines never join a line that was cut off.
   writeFileSync(file, done.map((r) => `${JSON.stringify(r)}\n`).join(""));
+  const started = Date.now() - (done.at(-1)?.finished_ms ?? 0);
+  const elapsed = (): number => Date.now() - started;
   let spent = done.reduce((sum, r) => sum + r.cost_micros, 0);
   const finishedIds = new Set(done.map((r) => r.claim_id));
 
@@ -44,7 +48,7 @@ export async function runWorld(dir: string, strategy: Strategy, callModel: CallM
     while (!answer && attempts < 2) {
       if (spent + cost + worstCaseMicros(request) > allowanceMicros) {
         // Keep what a first attempt already cost, or a restart would forget it.
-        if (attempts > 0) write(file, { claim_id: id, world: strategy.world, model: model.id, status: "failed", decision: null, payout_cents: null, reasons: ["budget reached"], cost_micros: cost, attempts });
+        if (attempts > 0) write(file, { claim_id: id, world: strategy.world, model: model.id, status: "failed", decision: null, payout_cents: null, reasons: ["budget reached"], cost_micros: cost, attempts, finished_ms: elapsed() });
         return { finished: false, spentMicros: spent + cost };
       }
       attempts += 1;
@@ -60,7 +64,7 @@ export async function runWorld(dir: string, strategy: Strategy, callModel: CallM
     write(file, {
       claim_id: id, world: strategy.world, model: model.id, status: answer ? "answered" : "failed",
       decision: answer?.decision ?? null, payout_cents: answer?.payout_cents ?? null,
-      reasons: answer?.reasons ?? ["no valid answer after two attempts"], cost_micros: cost, attempts,
+      reasons: answer?.reasons ?? ["no valid answer after two attempts"], cost_micros: cost, attempts, finished_ms: elapsed(),
     });
     spent += cost;
   }

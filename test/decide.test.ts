@@ -10,7 +10,7 @@ const key: KeyEntry[] = [
 ];
 const result = (claim_id: string, payout: number | null, cost_micros = 0): Result => ({
   claim_id, world: 0, model: "m", status: payout === null ? "failed" : "answered",
-  decision: payout === null ? null : payout > 0 ? "pay" : "deny", payout_cents: payout, reasons: [], cost_micros, attempts: 1,
+  decision: payout === null ? null : payout > 0 ? "pay" : "deny", payout_cents: payout, reasons: [], cost_micros, attempts: 1, finished_ms: 0,
 });
 const run = (stay: [number | null, number | null], other: [number | null, number | null], costs: [number, number] = [0, 0]) =>
   decide(key, new Map([[1, [result("c", stay[0], costs[0]), result("h", stay[1], costs[0])]], [2, [result("c", other[0], costs[1]), result("h", other[1], costs[1])]]]))[0]!;

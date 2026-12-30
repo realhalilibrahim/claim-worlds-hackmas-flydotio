@@ -45,9 +45,9 @@ npm test            # rules, world, budget, scoring, decision; no network
 npm run typecheck
 npm run claims      # rebuild data/ after changing src/claims/
 npm run mock        # all five worlds on this machine with a stand-in model
+npm run dev         # the page on port 8080, showing runs/latest or the mock run
 
 # still to build, see docs/PLAN.md
-npm run dev         # local page
 npm run measure     # full run on Sprites; prints the cost estimate and asks first
 npm run export      # writes a finished run as a static replay
 ```
