@@ -15,5 +15,5 @@ Use only these statements in public text, with their limits. Read 30 December 20
 ## Limits on what we say
 
 - We name companies only for what they published themselves. None of them uses or endorses Claimworlds.
-- Nothing about our own results that is not in `runs/`.
+- Nothing about our own results that is not in `results/`.
 - Open each source again before quoting it.

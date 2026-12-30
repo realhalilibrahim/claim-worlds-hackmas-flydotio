@@ -19,16 +19,16 @@ Every type includes at least one of each:
 
 Source: `src/claims/set.ts`. `npm run claims` writes the documents and the key.
 
-Do not tune claims after seeing model results. If a claim is wrong or ambiguous, fix it, note it in `data/CHANGELOG.md`, and rerun every world.
+Do not tune claims after seeing model results. If a claim is wrong or ambiguous, fix it, say so in `results/README.md`, and rerun every world.
 
 ## Answer key
 
-`data/key/` is produced by deterministic rules in code from structured facts. The documents are written from the same facts. A test recomputes every payout. A person reads all 24 claims once before the measured run.
+`data/key/` is produced by deterministic rules in code from structured facts. The documents are written from the same facts. A test recomputes every payout.
 
 ## What a world returns
 
 ```json
-{"claim_id":"auto-03","decision":"pay","payout_cents":184250,"reasons":["deductible 50000","exclusion 4.2"],"sources":["policy.txt","invoice-1.txt"]}
+{"claim_id":"auto-03","decision":"pay","payout_cents":184250,"reasons":["deductible 50000","exclusion 4.2"]}
 ```
 
 `decision` is `pay` or `deny`; a denied claim has a payout of 0. Invalid output gets one retry, then counts as a failed claim. Failures are shown, never dropped.

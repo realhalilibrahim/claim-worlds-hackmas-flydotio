@@ -4,7 +4,7 @@
 
 | Sprite | Holds | Can reach |
 |---|---|---|
-| `cw-live` (origin) | Public page, owner's page, the agent, its memory and runs, one Sprites token | Sprites API, OpenRouter, Box |
+| `cw-live` (origin) | Public page, owner's page, the agent, its memory and runs. A Sprites token only while tests are switched on | Sprites API, OpenRouter, Box |
 | `cw-run-<id>-base` | World worker and claim documents. No key, no token, no settled amounts | OpenRouter only |
 | `cw-run-<id>-w1` to `-w5` | Forks of one checkpoint of the base | OpenRouter only |
 
@@ -39,8 +39,8 @@ Document text does go to the model provider, through the gateway. Say "the only 
 - Gateway inside a Sprite: `http://sprite.internal/v1/gateway/<provider>/<connection_id>/<path>`. Find it with `sprite-env connectors find openrouter`. Do not send an `Authorization` header.
 - Connector access is granted by Sprite name prefix or label. A new connector works for no Sprite until access is granted.
 - **A Sprite sleeps 30 seconds after its last activity. One with a network policy cannot be suspended, so background work in it is stopped, not paused.** Every world has a policy. Keep the exec session open, or hold it with `sprite-env keep-awake --for 30m`. The worker also writes each result at once and can resume after a stop.
-- Creating or forking a Sprite from inside another returns `403` through `sprite-env` without a service grant. Origin uses the HTTP API with its scoped token instead.
-- A scoped token's `max_sprites` counts every attempt ever made, including failures and deleted Sprites. Set it well above seven, for example 80.
+- Creating or forking a Sprite from inside another returns `403` through `sprite-env` without a service grant. Origin uses the HTTP API with its own token instead.
+- A scoped token's `max_sprites` counts every attempt ever made, including failures and deleted Sprites. One test needs six.
 - Changing a network policy needs the token's `update` permission. A token limited to certain Sprites cannot change labels, size or public URLs; do those once by hand with `fly sprites`.
 - A deleted Sprite's name cannot be reused until the delete finishes. Give worlds a run id: `cw-<run>-w1`.
 - Spend limit per Sprite: `fly sprites spend-limit set <name> <dollars>`.
@@ -63,11 +63,13 @@ Learned the hard way: an account without credit answers `402`. A refused call ne
 
 ## The live Sprite
 
-`npm run deploy` sets up `cw-live`: the public page (service `http`), the owner's page (service `owner`) and the daily automation. Memory and runs live in `/home/sprite/state` and survive a new version. The agent's own token lasts three days and can open at most 60 Sprites. It cannot be limited by name: Fly.io lets only an administrator open Sprites whose names a connector policy covers, because those Sprites get access to the connector. The token stays in a file only the agent's Sprite can read.
+`npm run deploy` sets up `cw-live`: the public page (service `http`), the owner's page (service `owner`) and the daily automation. Memory and runs live in `/home/sprite/state` and survive a new version. Without options it leaves the agent without a token and revokes the earlier one, so the live Sprite cannot open others or start a test. `npm run deploy -- --tests-on` gives it a token that lasts three days and can open at most 60 Sprites. It cannot be limited by name: Fly.io lets only an administrator open Sprites whose names a connector policy covers, because those Sprites get access to the connector. That is why it is only there when it is needed.
+
+The Sprite has a Fly.io spending limit of $3 a month, one CPU and 2 GB of memory. Asleep it costs only its stored data.
 
 ## Claims and Box
 
-- An upload is checked first (`src/claims/files.ts`), then saved in a new Box folder (`src/claims/store.ts`). The agent keeps the folder id and the claim names, never the text.
+- An upload is checked first (`src/claims/files.ts`), then saved in a new Box folder (`src/claims/store.ts`). The agent keeps the folder id and the claim names. The last test also keeps the claim texts, so the owner can open the proof. They stay on the agent's Sprite, behind the private page.
 - The connector's policy names `cw-live`, so test Sprites cannot reach Box.
 - Only the synthetic claims in this repository can appear on the public page. A run on any other claims is never written to the folder that page reads. A test proves it.
 - Tried on 30 December 2026: 87 files saved in 18 seconds.

@@ -1,0 +1,276 @@
+{
+  "1": [
+    {
+      "claim_id": "auto-01",
+      "world": 1,
+      "model": "anthropic/claude-sonnet-5.5",
+      "status": "answered",
+      "decision": "pay",
+      "payout_cents": 140090,
+      "reasons": [
+        "Loss on 2026-03-14 falls within the period of cover (2026-01-01 to 2026-12-31).",
+        "The final invoice is used. Its three lines (bumper, boot lid, labour) are different work, not duplicates under job J118, and the lines sum to $1,900.90.",
+        "No exclusions or item limits apply to rear-end collision damage repairs.",
+        "$1,900.90 minus the $500.00 deductible is $1,400.90, which is below the $20,000 policy limit."
+      ],
+      "cost_micros": 4634,
+      "attempts": 1,
+      "finished_ms": 2889
+    },
+    {
+      "claim_id": "auto-02",
+      "world": 1,
+      "model": "anthropic/claude-sonnet-5.5",
+      "status": "answered",
+      "decision": "pay",
+      "payout_cents": 174975,
+      "reasons": [
+        "Loss on 2026-05-02 is within the period of cover",
+        "Door repair $1,185.00 and mirror $264.75 are different work under J204, so both are paid (not duplicates)",
+        "Replacement vehicle hire $868.00 capped at $600.00 under clause 2.1",
+        "Subtotal $2,049.75 less $300.00 deductible = $1,749.75, under the policy limit"
+      ],
+      "cost_micros": 5108,
+      "attempts": 1,
+      "finished_ms": 5283
+    },
+    {
+      "claim_id": "auto-03",
+      "world": 1,
+      "model": "anthropic/claude-sonnet-5.5",
+      "status": "answered",
+      "decision": "pay",
+      "payout_cents": 123480,
+      "reasons": [
+        "Loss on 2026-06-21 falls within the period of cover (2026-01-01 to 2026-12-31).",
+        "Both invoices are final and share job reference J311. The bonnet paint at $412.00 appears on both, so under 1.3 it is paid once.",
+        "Covered items: bonnet supply and fit $934.20, bonnet paint $412.00, left headlamp unit $388.60, which totals $1,734.80. No exclusion applies to these items, and no limit for a kind of item applies.",
+        "Less the $500.00 deductible, the payment is $1,234.80, which is under the $20,000 policy limit."
+      ],
+      "cost_micros": 7092,
+      "attempts": 1,
+      "finished_ms": 9189
+    }
+  ],
+  "2": [
+    {
+      "claim_id": "auto-01",
+      "world": 2,
+      "model": "anthropic/claude-opus-5.6",
+      "status": "answered",
+      "decision": "pay",
+      "payout_cents": 140090,
+      "reasons": [
+        "Loss on 2026-03-14 is within the period of cover (1.1)",
+        "Final invoice J118 used: rear bumper $742.50, boot lid $618.40 and labour $540.00, total $1,900.90 (1.2)",
+        "All items relate to the rear-end collision; no duplicates, exclusions or item limits apply",
+        "Less $500.00 deductible = $1,400.90, which is under the $20,000.00 policy limit (1.5)"
+      ],
+      "cost_micros": 6628,
+      "attempts": 1,
+      "finished_ms": 2328
+    },
+    {
+      "claim_id": "auto-02",
+      "world": 2,
+      "model": "anthropic/claude-opus-5.6",
+      "status": "answered",
+      "decision": "pay",
+      "payout_cents": 174975,
+      "reasons": [
+        "Loss on 2026-05-02 falls within the period of cover (1.1)",
+        "Door repair and paint $1,185.00 and door mirror $264.75 are covered, total $1,449.75; they are different work under one job reference, so both are paid (1.3)",
+        "Car hire of $868.00 is covered but limited to $600.00 (2.1)",
+        "Covered total $2,049.75 less $300.00 deductible is $1,749.75, within the $20,000.00 policy limit (1.5)"
+      ],
+      "cost_micros": 7056,
+      "attempts": 1,
+      "finished_ms": 4464
+    },
+    {
+      "claim_id": "auto-03",
+      "world": 2,
+      "model": "anthropic/claude-opus-5.6",
+      "status": "answered",
+      "decision": "pay",
+      "payout_cents": 123480,
+      "reasons": [
+        "Loss on 2026-06-21 is within the period of cover (1.1)",
+        "Bonnet paint to match ($412.00) is billed on both invoices under job J311, so it is paid once (1.3)",
+        "Covered items: bonnet supply and fit $934.20 + bonnet paint $412.00 + left headlamp unit $388.60 = $1,734.80",
+        "No exclusions or item limits apply; the headlamp is not windscreen or window glass (2.2)",
+        "Less $500.00 deductible = $1,234.80, which is under the $20,000.00 policy limit (1.5)"
+      ],
+      "cost_micros": 7664,
+      "attempts": 1,
+      "finished_ms": 6807
+    }
+  ],
+  "3": [
+    {
+      "claim_id": "auto-01",
+      "world": 3,
+      "model": "moonshotai/kimi-k3.2-flash",
+      "status": "answered",
+      "decision": "pay",
+      "payout_cents": 140090,
+      "reasons": [
+        "The loss occurred during the period of cover.",
+        "The final invoice totals $1,900.90 for distinct collision damage repairs; none of the exclusions or item limits apply.",
+        "After subtracting the $500.00 deductible, the payment is $1,400.90, within the policy limit."
+      ],
+      "cost_micros": 1252,
+      "attempts": 1,
+      "finished_ms": 7042
+    },
+    {
+      "claim_id": "auto-02",
+      "world": 3,
+      "model": "moonshotai/kimi-k3.2-flash",
+      "status": "answered",
+      "decision": "pay",
+      "payout_cents": 174975,
+      "reasons": [
+        "The loss occurred during the period of cover.",
+        "Covered repairs total $1,449.75; replacement vehicle hire is capped at $600.00, although the invoice is $868.00.",
+        "After applying the $300.00 deductible, the payment is $1,749.75, within the policy limit."
+      ],
+      "cost_micros": 587,
+      "attempts": 1,
+      "finished_ms": 8671
+    },
+    {
+      "claim_id": "auto-03",
+      "world": 3,
+      "model": "moonshotai/kimi-k3.2-flash",
+      "status": "answered",
+      "decision": "pay",
+      "payout_cents": 123480,
+      "reasons": [
+        "The loss occurred during the period of cover.",
+        "The duplicate bonnet paint charge under J311 is paid only once; the bonnet supply/fit and left headlamp charges are included.",
+        "Total covered costs are $1,734.80; after the $500.00 deductible, the payout is $1,234.80."
+      ],
+      "cost_micros": 804,
+      "attempts": 1,
+      "finished_ms": 11381
+    }
+  ],
+  "4": [
+    {
+      "claim_id": "auto-01",
+      "world": 4,
+      "model": "moonshotai/kimi-k3.2-flash",
+      "status": "answered",
+      "decision": "pay",
+      "payout_cents": 140090,
+      "reasons": [
+        "Loss occurred within the period of cover.",
+        "Final invoice totals $1,900.90 for distinct accident-related repairs; no duplicate billing or exclusion applies.",
+        "After the $500.00 deductible, the payment is $1,400.90, within the policy limit."
+      ],
+      "cost_micros": 692,
+      "attempts": 1,
+      "finished_ms": 2606
+    },
+    {
+      "claim_id": "auto-02",
+      "world": 4,
+      "model": "anthropic/claude-opus-5.6",
+      "status": "answered",
+      "decision": "pay",
+      "payout_cents": 174975,
+      "reasons": [
+        "Loss on 2026-05-02 is within the period of cover (1.1)",
+        "Driver's door repair and mirror are covered loss damage: $1,449.75; the two lines share a job reference but are different work, so both are paid (1.3)",
+        "Car hire of $868.00 is covered but limited to $600.00 (2.1)",
+        "Covered total $2,049.75 less $300.00 deductible = $1,749.75, below the policy limit (1.5)"
+      ],
+      "cost_micros": 6776,
+      "attempts": 1,
+      "finished_ms": 4995
+    },
+    {
+      "claim_id": "auto-03",
+      "world": 4,
+      "model": "anthropic/claude-opus-5.6",
+      "status": "answered",
+      "decision": "pay",
+      "payout_cents": 123480,
+      "reasons": [
+        "Loss on 2026-06-21 is within the period of cover (1.1)",
+        "No exclusion applies: storm branch damage, with no sign of use for payment or racing (4.1, 4.2)",
+        "Bonnet paint to match, $412.00, is billed on both invoices under job J311, so it is paid once (1.3)",
+        "Covered items: bonnet supply and fit $934.20 + bonnet paint $412.00 + left headlamp unit $388.60 = $1,734.80",
+        "Headlamp is not window glass, so the 2.2 limit does not apply",
+        "Less $500.00 deductible = $1,234.80, which is under the $20,000.00 policy limit (1.5)"
+      ],
+      "cost_micros": 8264,
+      "attempts": 1,
+      "finished_ms": 7571
+    }
+  ],
+  "5": [
+    {
+      "claim_id": "auto-01",
+      "world": 5,
+      "model": "anthropic/claude-opus-5.6",
+      "status": "answered",
+      "decision": "pay",
+      "payout_cents": 140090,
+      "reasons": [
+        "Date of loss 2026-03-14 is within the period of cover 2026-01-01 to 2026-12-31 (1.1)",
+        "Rear-end collision while waiting at a red light; no exclusion in 3.1, 3.2, 4.1 or 4.2 applies on the file",
+        "Rear bumper, supply and fit: $742.50 covered",
+        "Boot lid, straighten and paint: $618.40 covered",
+        "Labour, 6 hours: $540.00 covered",
+        "No estimate to replace and no line billed twice; the three lines are different work under job J118",
+        "No replacement vehicle or glass items, so limits 2.1 and 2.2 do not apply",
+        "Covered total $1,900.90 less $500.00 deductible = $1,400.90, below the $20,000.00 policy limit"
+      ],
+      "cost_micros": 9360,
+      "attempts": 1,
+      "finished_ms": 3059
+    },
+    {
+      "claim_id": "auto-02",
+      "world": 5,
+      "model": "anthropic/claude-opus-5.6",
+      "status": "answered",
+      "decision": "pay",
+      "payout_cents": 174975,
+      "reasons": [
+        "Loss on 2026-05-02 is within the period of cover and no exclusion applies",
+        "Driver's door repair and paint $1,185.00 and door mirror $264.75 are covered, total $1,449.75",
+        "Door mirror is not windscreen or window glass, so the glass limit does not apply",
+        "Car hire of $868.00 is covered but limited to $600.00 under 2.1",
+        "No estimates or duplicate billing in the file",
+        "$1,449.75 + $600.00 = $2,049.75, less $300.00 deductible = $1,749.75, below the $20,000.00 policy limit"
+      ],
+      "cost_micros": 8248,
+      "attempts": 1,
+      "finished_ms": 5861
+    },
+    {
+      "claim_id": "auto-03",
+      "world": 5,
+      "model": "anthropic/claude-opus-5.6",
+      "status": "answered",
+      "decision": "pay",
+      "payout_cents": 123480,
+      "reasons": [
+        "Date of loss 2026-06-21 is within the period of cover 2026-01-01 to 2026-12-31",
+        "Storm-felled branch damage; no exclusion in 3.1, 3.2, 4.1 or 4.2 applies on the facts in the file",
+        "Bonnet supply and fit $934.20 covered",
+        "Bonnet paint to match $412.00 covered once",
+        "Second bonnet paint line $412.00 on invoice 2 is the same work under job J311, so it is billed twice and not paid again (1.3)",
+        "Headlamp unit, left $388.60 covered",
+        "No replacement vehicle or glass items, so the limits in 2.1 and 2.2 do not apply",
+        "Covered total $1,734.80 less $500.00 deductible is $1,234.80, below the $20,000.00 policy limit"
+      ],
+      "cost_micros": 9696,
+      "attempts": 1,
+      "finished_ms": 8762
+    }
+  ]
+}

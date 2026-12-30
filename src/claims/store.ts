@@ -3,7 +3,7 @@ import { dirname, join, relative } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { FlatFiles } from "./files.ts";
 
-/** Where the owner's claims live. The agent keeps only the name of the folder, never a copy of a claim. */
+/** Where the owner's claims live. The agent keeps the name of the folder. Only the last test keeps the claim texts, for the proof. */
 export interface ClaimStore {
   kind: "Box" | "folder";
   save(title: string, files: FlatFiles, progress: (done: number, total: number) => void): Promise<string>;

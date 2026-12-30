@@ -1,0 +1,231 @@
+{
+  "1": [
+    {
+      "claim_id": "auto-01",
+      "world": 1,
+      "model": "anthropic/claude-sonnet-5.5",
+      "status": "failed",
+      "decision": null,
+      "payout_cents": null,
+      "reasons": [
+        "no valid answer after two attempts"
+      ],
+      "cost_micros": 0,
+      "attempts": 2,
+      "finished_ms": 202
+    },
+    {
+      "claim_id": "auto-02",
+      "world": 1,
+      "model": "anthropic/claude-sonnet-5.5",
+      "status": "failed",
+      "decision": null,
+      "payout_cents": null,
+      "reasons": [
+        "no valid answer after two attempts"
+      ],
+      "cost_micros": 0,
+      "attempts": 2,
+      "finished_ms": 337
+    },
+    {
+      "claim_id": "auto-03",
+      "world": 1,
+      "model": "anthropic/claude-sonnet-5.5",
+      "status": "failed",
+      "decision": null,
+      "payout_cents": null,
+      "reasons": [
+        "no valid answer after two attempts"
+      ],
+      "cost_micros": 0,
+      "attempts": 2,
+      "finished_ms": 2335
+    }
+  ],
+  "2": [
+    {
+      "claim_id": "auto-01",
+      "world": 2,
+      "model": "anthropic/claude-opus-5.6",
+      "status": "failed",
+      "decision": null,
+      "payout_cents": null,
+      "reasons": [
+        "no valid answer after two attempts"
+      ],
+      "cost_micros": 0,
+      "attempts": 2,
+      "finished_ms": 218
+    },
+    {
+      "claim_id": "auto-02",
+      "world": 2,
+      "model": "anthropic/claude-opus-5.6",
+      "status": "failed",
+      "decision": null,
+      "payout_cents": null,
+      "reasons": [
+        "no valid answer after two attempts"
+      ],
+      "cost_micros": 0,
+      "attempts": 2,
+      "finished_ms": 307
+    },
+    {
+      "claim_id": "auto-03",
+      "world": 2,
+      "model": "anthropic/claude-opus-5.6",
+      "status": "failed",
+      "decision": null,
+      "payout_cents": null,
+      "reasons": [
+        "no valid answer after two attempts"
+      ],
+      "cost_micros": 0,
+      "attempts": 2,
+      "finished_ms": 405
+    }
+  ],
+  "3": [
+    {
+      "claim_id": "auto-01",
+      "world": 3,
+      "model": "moonshotai/kimi-k3.2-flash",
+      "status": "answered",
+      "decision": "pay",
+      "payout_cents": 140090,
+      "reasons": [
+        "The loss occurred during the period of cover.",
+        "The final invoice's bumper, boot lid and labour items are distinct work and are covered.",
+        "After the $500.00 deductible, the payment is $1,400.90, which is below the policy limit."
+      ],
+      "cost_micros": 1121,
+      "attempts": 1,
+      "finished_ms": 4519
+    },
+    {
+      "claim_id": "auto-02",
+      "world": 3,
+      "model": "moonshotai/kimi-k3.2-flash",
+      "status": "answered",
+      "decision": "pay",
+      "payout_cents": 174975,
+      "reasons": [
+        "Loss on 2026-05-02 falls within the period of cover.",
+        "Door repair/paint ($1,185.00) and door mirror ($264.75) are distinct covered repair items, so both are payable despite sharing job reference J204.",
+        "Replacement car hire is covered under 2.1 but capped at $600.00, reducing the $868.00 hire invoice to $600.00.",
+        "Total covered after limits is $2,049.75; subtracting the $300.00 deductible gives $1,749.75, which is within the $20,000.00 policy limit."
+      ],
+      "cost_micros": 1752,
+      "attempts": 1,
+      "finished_ms": 9562
+    },
+    {
+      "claim_id": "auto-03",
+      "world": 3,
+      "model": "moonshotai/kimi-k3.2-flash",
+      "status": "answered",
+      "decision": "pay",
+      "payout_cents": 123480,
+      "reasons": [
+        "Loss occurred during the policy period.",
+        "Duplicate bonnet paint charge paid once; bonnet supply/fit and left headlamp paid in full.",
+        "Total covered repairs $1,734.80 less $500.00 deductible; within policy limit."
+      ],
+      "cost_micros": 761,
+      "attempts": 1,
+      "finished_ms": 12144
+    }
+  ],
+  "4": [
+    {
+      "claim_id": "auto-01",
+      "world": 4,
+      "model": "moonshotai/kimi-k3.2-flash",
+      "status": "answered",
+      "decision": "pay",
+      "payout_cents": 140090,
+      "reasons": [
+        "Loss occurred during the period of cover.",
+        "Final invoice totals $1,900.90 for distinct repair items.",
+        "After the $500.00 deductible, the payment is $1,400.90, within the policy limit."
+      ],
+      "cost_micros": 722,
+      "attempts": 1,
+      "finished_ms": 2940
+    },
+    {
+      "claim_id": "auto-02",
+      "world": 4,
+      "model": "anthropic/claude-opus-5.6",
+      "status": "failed",
+      "decision": null,
+      "payout_cents": null,
+      "reasons": [
+        "no valid answer after two attempts"
+      ],
+      "cost_micros": 0,
+      "attempts": 2,
+      "finished_ms": 3020
+    },
+    {
+      "claim_id": "auto-03",
+      "world": 4,
+      "model": "anthropic/claude-opus-5.6",
+      "status": "failed",
+      "decision": null,
+      "payout_cents": null,
+      "reasons": [
+        "no valid answer after two attempts"
+      ],
+      "cost_micros": 0,
+      "attempts": 2,
+      "finished_ms": 3154
+    }
+  ],
+  "5": [
+    {
+      "claim_id": "auto-01",
+      "world": 5,
+      "model": "anthropic/claude-opus-5.6",
+      "status": "failed",
+      "decision": null,
+      "payout_cents": null,
+      "reasons": [
+        "no valid answer after two attempts"
+      ],
+      "cost_micros": 0,
+      "attempts": 2,
+      "finished_ms": 252
+    },
+    {
+      "claim_id": "auto-02",
+      "world": 5,
+      "model": "anthropic/claude-opus-5.6",
+      "status": "failed",
+      "decision": null,
+      "payout_cents": null,
+      "reasons": [
+        "no valid answer after two attempts"
+      ],
+      "cost_micros": 0,
+      "attempts": 2,
+      "finished_ms": 385
+    },
+    {
+      "claim_id": "auto-03",
+      "world": 5,
+      "model": "anthropic/claude-opus-5.6",
+      "status": "failed",
+      "decision": null,
+      "payout_cents": null,
+      "reasons": [
+        "no valid answer after two attempts"
+      ],
+      "cost_micros": 0,
+      "attempts": 2,
+      "finished_ms": 468
+    }
+  ]
+}

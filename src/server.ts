@@ -13,7 +13,7 @@ export async function sendFile(res: ServerResponse, file: string, headers: Outgo
 export function pageServer(webDir: string, replayFile: string): Server {
   const root = resolve(webDir);
   return createServer(async (req, res) => {
-    const headers = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'" };
+    const headers = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Content-Security-Policy": "default-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'" };
     if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405, headers).end(); return; }
     try {
       const path = decodeURIComponent(new URL(req.url ?? "/", "http://localhost").pathname);

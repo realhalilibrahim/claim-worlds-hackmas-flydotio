@@ -3,6 +3,5 @@ dist/
 .env*
 !.env.example
 *.log
-runs/mock/
+runs/
 .agent/
-runs/try/

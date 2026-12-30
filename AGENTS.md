@@ -14,7 +14,6 @@ Claimworlds is a personal agent for the owner of a company that processes insura
 
 | File | When |
 |---|---|
-| `docs/PLAN.md` | Always. Take the first unchecked task, in order |
 | `docs/PRODUCT.md` | Before touching behaviour or copy |
 | `docs/ARCHITECTURE.md` | Before touching Sprites, models or data flow |
 | `docs/DATA.md` | Before touching claims, rules or scoring |
@@ -23,8 +22,8 @@ Claimworlds is a personal agent for the owner of a company that processes insura
 
 ## Rules that are never broken
 
-1. **No invented results.** Every number shown as a result comes from a stored run in `runs/`. Mock output is labelled "Mock" on screen. If a new model turns out worse, or nothing should switch, that is the result we show.
-2. **The answer key never enters a world.** `data/key/` stays on the origin Sprite. Never `git clone` this repository on `cw-base`: it contains the key. Upload only the built worker, the instructions and `data/claims/`.
+1. **No invented results.** Every number shown as a result comes from a stored run in `results/`. Mock output is labelled "Mock" on screen. If a new model turns out worse, or nothing should switch, that is the result we show.
+2. **The answer key never enters a world.** `data/key/` stays on the origin Sprite. Never `git clone` this repository on a test Sprite: it contains the key. `bundle()` sends only `src/world` and the claim files.
 3. **Code decides, the model does not.** Scoring and the final recommendation are deterministic code with tests. No model grades another model.
 4. **One test stops at $2.70, all tests together at $3.00** (`src/agent/setup.ts`). It is enforced before each call, using a worst-case estimate, across all worlds together. Develop with the mock model, then with the cheapest model on 2 claims.
 5. **This repository is public. No secrets in git, prompts, logs, screenshots or worlds.** Model access goes through a Sprites connector. The one scoped Sprites token lives only on the origin, outside the project folder. No personal names, email addresses, account or organisation names in files. A committed secret counts as leaked: revoke it, do not only delete it.
@@ -51,14 +50,14 @@ npm run dev         # the page on port 8080, showing runs/latest or the mock run
 
 # real money below: only with the owner's yes. Needs SPRITES_TOKEN or SPRITES_TOKEN_FILE
 npm run measure -- --try 2 --cheap --limit 0.5   # real Sprites, a few cents; add --yes to start
-npm run deploy      # puts a new version on the live Sprite, keeps its memory
+npm run deploy      # new version on the live Sprite, tests switched off; add -- --tests-on to allow a test
 npm run measure     # the full run; shows the plan and cost, --yes starts it
 ```
 
 ## Working style
 
-- One task from `docs/PLAN.md` at a time. Tick it only when its "Done when" line is true, and commit then.
+- One task at a time. Commit when its tests pass.
 - Small commits, present tense, on `main`. If two agents work at once, each takes a different task and its own branch.
 - If a fact about Fly.io is marked "to verify", test it on a real Sprite before building on it, then write the answer into `docs/ARCHITECTURE.md`.
 - User-facing text is English, plain and short.
-- When time runs short, cut from the bottom of the plan. Never cut rules 1 to 5.
+- When time runs short, cut features. Never cut rules 1 to 5.

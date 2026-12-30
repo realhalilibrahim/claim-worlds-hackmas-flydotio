@@ -17,7 +17,7 @@ Claimworlds is the personal agent of a claims company's owner. It reads all the 
 3. If something is worth a test, it asks one question with an expected cost and a hard limit. An open question or a running test comes first, so questions never pile up.
 4. Only the owner can say yes, on a private page. The public page has no such button; it replays a recorded run.
 5. After a yes it opens the worlds, measures, closes them and leaves a short answer.
-6. It writes down what it asked and learned. A model that was declined, tested or stopped is not asked about again.
+6. It writes down what it asked and learned. A model that was declined or tested is not asked about again. If a test broke off, only the owner can start it again.
 
 It recommends. It never switches a model by itself.
 
@@ -33,7 +33,7 @@ It recommends. It never switches a model by itself.
 
 World 4 routes by a rule fixed before the run (number of documents and exclusions), never by looking at results.
 
-Starting models, all to be confirmed on OpenRouter before the first run:
+Models in the test of 30 December 2026:
 
 | Role | Model | List price per million tokens, in / out |
 |---|---|---|
@@ -45,20 +45,17 @@ The two non-baseline models were released on 21 and 22 December 2026, so the dem
 
 ## The page
 
-One page, three states.
+Five steps, one at a time: **claims, news, test, answer, proof**. The same page serves two people.
 
-1. **Morning:** the agent's note, its question, and the list of news it left out. On the public page "Yes" starts the replay.
-2. **Running:** five worlds side by side. Each fills in claim by claim, with overpaid, underpaid and model cost counting up.
-3. **Decision:** one summary with a line per claim type: switch, keep, or not enough evidence. Every line opens the claims behind it, so a judge can see the document, the payout and the settled amount.
-
-Judges get the recorded replay by default, because it is instant and wakes nothing. A live run of one claim is available with a cheap model and a daily limit.
+- **The owner** opens it on a private address and works with real files, real Sprites and real money.
+- **Everyone else** sees a recording of a real test. It wakes no other Sprite, calls no model and has no action that costs money.
 
 ## Must have
 
 - The agent: daily check, one question, memory, the owner's private page
 - Five worlds on five real Sprites, forked from one checkpoint
 - A stored, replayable run over 24 claims
-- The decision slip with claim-level evidence
+- The answer with claim-level evidence
 - Public URL that works on a phone
 
 ## Should have, in this order

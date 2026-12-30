@@ -22,7 +22,7 @@ What we sell is peace of mind: a new model is out, and you already know whether 
 | Snow | `#C6D5EF` | Page background |
 | Paper | `#FFFFFF` | Exact payouts, surfaces |
 | Pine ink | `#0C3B42` | Text, marks, lines |
-| Coral | `#D9573F` | Overpaid and underpaid only |
+| Coral | `#C2432B` | Overpaid and underpaid only |
 | Lamp | `#FFECBE` | The chosen world only |
 | Folder | `#C9A878` | Claims not processed yet |
 

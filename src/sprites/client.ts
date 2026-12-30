@@ -45,6 +45,12 @@ export class Sprites {
   async restartService(name: string, service: string): Promise<void> { await this.#call("POST", `/sprites/${enc(name)}/services/${enc(service)}/restart`); }
   /** Opens only the service named `http`. Every other service keeps its private URL. */
   async openHttp(name: string): Promise<void> { await this.#call("PUT", `/sprites/${enc(name)}`, { url_settings: { auth: "public" } }); }
+  /** A monthly limit in US cents. Fly.io stops the Sprite when it is reached. Smaller hardware applies at the next cold start. */
+  async restrain(name: string, monthlyCents: number, maxCpus: number, maxRamGb: number): Promise<void> {
+    // Two calls, because the API refuses them together.
+    await this.#call("PUT", `/sprites/${enc(name)}`, { spend_limit: { amount_cents: monthlyCents } });
+    await this.#call("PUT", `/sprites/${enc(name)}`, { config: { max_cpus: maxCpus, max_ram_gb: maxRamGb } });
+  }
   async everyMorning(name: string, automation: string, cron: string, timezone: string, argv: string[]): Promise<void> {
     await this.#call("PUT", `/sprites/${enc(name)}/automations/${enc(automation)}`, { when: { type: "cron", expression: cron, timezone }, action: { type: "exec", argv, timeout: 300 } });
   }
@@ -57,6 +63,8 @@ export class Sprites {
     if (typeof made?.token !== "string") throw new SpritesError(200, "no token came back");
     return made.token;
   }
+
+  async revoke(tokenId: string): Promise<void> { await this.#call("DELETE", `/tokens/${enc(tokenId)}`); }
 
   /** Never sent twice, because the command may already have started. */
   async exec(name: string, argv: string[], options: { dir?: string; env?: Record<string, string>; timeoutMs?: number } = {}): Promise<ExecResult> {

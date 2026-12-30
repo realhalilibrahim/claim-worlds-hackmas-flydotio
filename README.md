@@ -26,7 +26,7 @@ The news was about the expensive new model. On these claims it changed nothing, 
 
 **What this does not show:** these claims were too easy to tell the models apart by accuracy, and 24 is a small number. Longer and messier files may give another answer. That is why the agent tests on your own claims.
 
-Every answer of this run is in [results/2026-12-30/replay.json](results/2026-12-30/replay.json).
+Every run we made, with every answer, the failed one included: **[results/](results/README.md)**.
 
 ## The problem
 
@@ -36,7 +36,7 @@ The sources behind this, and their limits, are in [docs/EVIDENCE.md](docs/EVIDEN
 
 ## What it does
 
-1. **Takes your settled claims.** One folder per claim, plus what you really paid. They are kept in your own Box, and the agent keeps no copy.
+1. **Takes your settled claims.** One folder per claim, plus what you really paid. They are kept in your own Box. For the proof, the agent keeps the files of the last test on its own private Sprite.
 2. **Reads the AI news every morning.** Fixed rules leave out what does not matter, and say why. It asks at most one question.
 3. **Tests five ways to work, after your yes.** What you use today, the new model, a low-cost model, a mix, and the new model with clearer instructions. Each runs in its own closed Sprite.
 4. **Counts the money.** Every payout is compared with the settled amount.
@@ -50,7 +50,7 @@ The sources behind this, and their limits, are in [docs/EVIDENCE.md](docs/EVIDEN
 | **Box** | Keeps the settled claims, and receives the report after a test | Only the agent's Sprite |
 | **OpenRouter** | Reaches every model that is tested, and lists new ones each morning | The agent and the five test Sprites |
 
-No key is stored in the code or in a test Sprite. The Sprites gateway adds it on the way out.
+No connector key is stored in the code or on any Sprite. The Sprites gateway adds it on the way out.
 
 ## Try it
 
@@ -67,12 +67,29 @@ npm run mock && npm run dev      # the public page, on http://localhost:8080
 Claim files hold private details about real people. That shaped everything:
 
 - **Closed:** a test Sprite can send a claim to the model being tested and to nothing else. Other addresses do not even resolve.
-- **Separate:** test Sprites cannot reach Box, the settled amounts or each other.
+- **Separate:** test Sprites cannot reach Box and never receive the settled amounts.
 - **Forked:** all five start from the same checkpoint, so the way of working is the only difference.
 - **Gone afterwards:** every test Sprite is deleted when its results are in.
 - **Asleep:** the agent's own Sprite sleeps until the morning round or a visit.
 
-Spending has two limits in the code: $2.70 for one test and $3.00 for all tests together, checked against the model account before a test starts.
+## Money and keys
+
+- Two limits in the code: $2.70 for one test and $3.00 for all tests together, checked against the model account before a test starts.
+- The live demo cannot spend on models at all. Its Sprite holds no token between tests, so it can show the last test but not start one. Fly.io also stops it at $3 a month.
+- `npm run deploy -- --tests-on` gives the agent a token for three days when the owner wants a new test.
+
+## Where to find things
+
+| Folder | Holds |
+|---|---|
+| `src/agent` | News, rules, memory, the owner's page |
+| `src/world` | What runs inside a test Sprite, and nothing else |
+| `src/run`, `src/sprites` | Forking, closing, running and deleting Sprites |
+| `src/score` | Scoring and the decision, all in code |
+| `src/claims`, `data` | The 24 synthetic claims, their rules and the settled amounts |
+| `web` | The page |
+| `results` | Every real run |
+| `docs` | [Product](docs/PRODUCT.md), [architecture](docs/ARCHITECTURE.md), [claims and scoring](docs/DATA.md), [evidence](docs/EVIDENCE.md), [brand](docs/BRAND.md) |
 
 ## Limits
 

@@ -60,6 +60,8 @@ function store(kind?: ClaimStore["kind"]): ClaimStore {
 
 let upload: { done: number; total: number; claims: SavedClaims["claims"] } | null = null;
 let problem = "";
+/** Without a token the agent cannot open Sprites, so it cannot test or spend. That is how the live Sprite rests. */
+const canTest = (): boolean => { const token = process.env.SPRITES_TOKEN_FILE; return mock || Boolean(process.env.SPRITES_TOKEN) || Boolean(token && existsSync(token) && readFileSync(token, "utf8").trim()); };
 
 async function addClaims(files: FlatFiles): Promise<void> {
   const target = store();
@@ -90,10 +92,10 @@ function pageState(): unknown {
   const note = readNote();
   const mine = saved();
   const is = (status: string) => all.some((e) => e.status === status);
-  const phase = upload ? "uploading" : !mine ? "claims" : is("approved") ? "testing" : note?.question ? "question" : existsSync(answerFile) ? "done" : is("stopped") ? "stopped" : "quiet";
+  const phase = upload ? "uploading" : !mine ? "claims" : is("approved") ? "testing" : note?.question && (canTest() || !existsSync(answerFile)) ? "question" : existsSync(answerFile) ? "done" : is("stopped") ? "stopped" : "quiet";
   const now = getJson(phase === "done" ? answerFile : liveFile) as object | null;
   return {
-    phase, mock, note, upload, problem, store: mine?.store ?? null, claims: upload?.claims ?? mine?.claims ?? [], strategies: STRATEGIES, models: MODELS,
+    phase, mock, canTest: canTest(), note, upload, problem, store: mine?.store ?? null, claims: upload?.claims ?? mine?.claims ?? [], strategies: STRATEGIES, models: MODELS,
     status: existsSync(statusFile) ? readFileSync(statusFile, "utf8") : "", retry: all.find((e) => e.status === "stopped")?.model.id ?? null,
     run: phase === "testing" || phase === "done" ? now : null,
   };
@@ -166,7 +168,7 @@ else if (command === "serve") {
   ownerServer({
     state: pageState,
     // Both check first, so a mistake is refused here and not halfway through.
-    answer: (id, yes) => { if (busy() || !saved()) throw new Error("not now"); answer(memory(), id, yes, today()); void reply(id, yes); },
+    answer: (id, yes) => { if (busy() || !saved() || (yes && !canTest())) throw new Error("not now"); answer(memory(), id, yes, today()); void reply(id, yes); },
     claims: (files) => { if (busy()) throw new Error("Something is still running."); const all = files === "sample" ? sampleFiles() : files; parseClaims(all); void addClaims(all); },
-  }).listen(port, () => console.log(`Owner page on http://localhost:${port}. Keep its URL private.`));
+  }).listen(port, process.env.HOST ?? "localhost", () => console.log(`Owner page on http://localhost:${port}. Keep its URL private.`));
 } else { console.error("Use: check, sample, serve, approve <model id>, decline <model id>"); process.exitCode = 1; }

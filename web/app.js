@@ -113,7 +113,8 @@ function owner(/** @type {any} */ first) {
         $("#cost").textContent = "";
         $("#skipped").hidden = true;
       }
-      $("#question").hidden = phase === "quiet";
+      $("#question").hidden = phase === "quiet" || !state.canTest;
+      if (!state.canTest) $("#cost").textContent = "Tests are switched off on this Sprite, so nothing can be spent.";
       $("#no").hidden = phase !== "question";
       $("#yes").textContent = phase === "stopped" ? "Try again" : "Yes, start the test";
       step("news");
